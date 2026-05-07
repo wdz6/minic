@@ -1,0 +1,4 @@
+Entering IRGenerator::run()
+/mnt/e/exp/exp04-trae/ir/Generator/IRGenerator.cpp:693 函数(putch)未定义或声明
+
+/mnt/e/exp/exp04-trae/main.cpp:328 中间IR生成错误

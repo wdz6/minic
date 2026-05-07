@@ -1,0 +1,27 @@
+line 14:11 token recognition error at: '<'
+line 14:13 extraneous input '20' expecting ')'
+line 14:17 missing ';' at '{'
+line 16:12 token recognition error at: '<'
+line 16:14 extraneous input '10' expecting ')'
+line 16:17 missing ';' at '{'
+line 18:14 mismatched input '=' expecting ')'
+line 18:18 mismatched input ')' expecting ';'
+line 20:16 token recognition error at: '<'
+line 20:18 extraneous input '20' expecting ')'
+line 20:21 missing ';' at '{'
+line 22:18 token recognition error at: '>'
+line 22:20 extraneous input '1' expecting ')'
+line 22:22 missing ';' at '{'
+line 24:20 token recognition error at: '>'
+line 24:22 extraneous input '2' expecting ')'
+line 24:24 missing ';' at '{'
+line 26:22 token recognition error at: '<'
+line 26:24 extraneous input '3' expecting ')'
+line 26:26 missing ';' at '{'
+line 28:24 token recognition error at: '<'
+line 28:26 extraneous input '10' expecting ')'
+line 28:29 missing ';' at '{'
+Entering IRGenerator::run()
+/mnt/e/exp/exp04-trae/ir/Generator/IRGenerator.cpp:693 函数(while)未定义或声明
+
+/mnt/e/exp/exp04-trae/main.cpp:328 中间IR生成错误

@@ -1,0 +1,23 @@
+line 7:7 mismatched input '=' expecting ')'
+line 7:12 token recognition error at: '|'
+line 7:13 token recognition error at: '|'
+line 7:15 missing ';' at 'b'
+line 7:18 extraneous input '=' expecting {'(', '-', T_ID, T_DIGIT}
+line 7:23 mismatched input ')' expecting ';'
+line 10:7 no viable alternative at input 'else{'
+line 11:10 mismatched input '=' expecting ')'
+line 11:16 token recognition error at: '&'
+line 11:17 token recognition error at: '&'
+line 11:19 missing ';' at 'a'
+line 11:22 extraneous input '=' expecting {'(', '-', T_ID, T_DIGIT}
+line 11:25 mismatched input ')' expecting ';'
+line 13:9 no viable alternative at input 'elseif'
+line 13:15 mismatched input '=' expecting ')'
+line 13:21 token recognition error at: '&'
+line 13:22 token recognition error at: '&'
+line 13:24 missing ';' at 'a'
+line 13:27 extraneous input '=' expecting {'(', '-', T_ID, T_DIGIT}
+line 13:31 mismatched input ')' expecting ';'
+line 16:6 no viable alternative at input 'elsea'
+terminate called after throwing an instance of 'std::bad_any_cast'
+  what():  bad any_cast

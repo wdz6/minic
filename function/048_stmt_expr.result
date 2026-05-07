@@ -1,0 +1,7 @@
+line 9:10 token recognition error at: '<'
+line 9:11 mismatched input '=' expecting ')'
+line 9:14 mismatched input ')' expecting ';'
+Entering IRGenerator::run()
+/mnt/e/exp/exp04-trae/ir/Generator/IRGenerator.cpp:693 函数(while)未定义或声明
+
+/mnt/e/exp/exp04-trae/main.cpp:328 中间IR生成错误
