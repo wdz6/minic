@@ -1,0 +1,15 @@
+line 18:9 token recognition error at: '!'
+line 18:10 mismatched input '=' expecting ')'
+line 18:16 token recognition error at: '|'
+line 18:17 token recognition error at: '|'
+line 18:18 missing ';' at 'a'
+line 18:23 mismatched input '=' expecting ';'
+line 18:28 token recognition error at: '|'
+line 18:29 token recognition error at: '|'
+line 18:30 missing ';' at 'a'
+line 18:35 mismatched input '=' expecting ';'
+line 18:40 mismatched input ')' expecting ';'
+Entering IRGenerator::run()
+/mnt/e/exp/exp04-trae/ir/Generator/IRGenerator.cpp:693 函数(if)未定义或声明
+
+/mnt/e/exp/exp04-trae/main.cpp:328 中间IR生成错误

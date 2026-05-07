@@ -1,0 +1,11 @@
+define i32 @main()
+{
+	declare i32 %l0
+	declare i32 %l1 ; 1:a
+	declare i32 %l2 ; 1:b
+	entry
+	%l1 = 10
+	%l2 = 2
+.L3:
+	exit %l0
+}

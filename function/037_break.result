@@ -1,0 +1,9 @@
+line 7:12 token recognition error at: '<'
+line 7:14 extraneous input '100' expecting ')'
+line 7:18 missing ';' at '{'
+line 8:13 mismatched input '=' expecting ')'
+line 8:18 mismatched input ')' expecting ';'
+Entering IRGenerator::run()
+/mnt/e/exp/exp04-trae/ir/Generator/IRGenerator.cpp:693 函数(while)未定义或声明
+
+/mnt/e/exp/exp04-trae/main.cpp:328 中间IR生成错误

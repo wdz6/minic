@@ -1,0 +1,7 @@
+line 12:11 token recognition error at: '<'
+line 12:12 extraneous input '21' expecting ')'
+line 13:4 missing ';' at '{'
+Entering IRGenerator::run()
+/mnt/e/exp/exp04-trae/ir/Generator/IRGenerator.cpp:693 函数(while)未定义或声明
+
+/mnt/e/exp/exp04-trae/main.cpp:328 中间IR生成错误
