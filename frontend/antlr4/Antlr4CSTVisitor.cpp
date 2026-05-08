@@ -296,20 +296,20 @@ std::any MiniCCSTVisitor::visitRelOp(MiniCParser::RelOpContext * ctx)
 	// 识别的文法产生式：relOp : T_LT | T_GT | T_LE | T_GE | T_EQ | T_NE
 
 	if (ctx->T_LT()) {
-		return ast_operator_type::AST_OP_LT;
+		return std::any(ast_operator_type::AST_OP_LT);
 	} else if (ctx->T_GT()) {
-		return ast_operator_type::AST_OP_GT;
+		return std::any(ast_operator_type::AST_OP_GT);
 	} else if (ctx->T_LE()) {
-		return ast_operator_type::AST_OP_LE;
+		return std::any(ast_operator_type::AST_OP_LE);
 	} else if (ctx->T_GE()) {
-		return ast_operator_type::AST_OP_GE;
+		return std::any(ast_operator_type::AST_OP_GE);
 	} else if (ctx->T_EQ()) {
-		return ast_operator_type::AST_OP_EQ;
+		return std::any(ast_operator_type::AST_OP_EQ);
 	} else if (ctx->T_NE()) {
-		return ast_operator_type::AST_OP_NE;
+		return std::any(ast_operator_type::AST_OP_NE);
 	}
 
-	return ast_operator_type::AST_OP_MAX;
+	return std::any(ast_operator_type::AST_OP_MAX);
 }
 
 std::any MiniCCSTVisitor::visitAssignStatement(MiniCParser::AssignStatementContext * ctx)

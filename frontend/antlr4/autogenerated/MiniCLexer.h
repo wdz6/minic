@@ -14,7 +14,7 @@ public:
   enum {
     T_L_PAREN = 1, T_R_PAREN = 2, T_SEMICOLON = 3, T_L_BRACE = 4, T_R_BRACE = 5, 
     T_ASSIGN = 6, T_COMMA = 7, T_ADD = 8, T_SUB = 9, T_MUL = 10, T_DIV = 11, 
-    T_MOD = 12, T_LT = 13, T_GT = 14, T_LE = 15, T_GE = 16, T_EQ = 17, T_NE = 18, 
+    T_MOD = 12, T_LE = 13, T_GE = 14, T_EQ = 15, T_NE = 16, T_LT = 17, T_GT = 18, 
     T_AND = 19, T_OR = 20, T_NOT = 21, T_RETURN = 22, T_IF = 23, T_ELSE = 24, 
     T_WHILE = 25, T_BREAK = 26, T_CONTINUE = 27, T_INT = 28, T_VOID = 29, 
     T_ID = 30, T_DIGIT = 31, WS = 32, LINE_COMMENT = 33
