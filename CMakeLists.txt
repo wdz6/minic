@@ -172,6 +172,8 @@ set(IR_SRCS
 	ir/Instructions/FuncCallInstruction.h
 	ir/Instructions/GotoInstruction.cpp
 	ir/Instructions/GotoInstruction.h
+	ir/Instructions/CondGotoInstruction.cpp
+	ir/Instructions/CondGotoInstruction.h
 	ir/Instructions/LabelInstruction.cpp
 	ir/Instructions/LabelInstruction.h
 	ir/Instructions/MoveInstruction.cpp

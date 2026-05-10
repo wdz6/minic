@@ -33,6 +33,7 @@
 #include "BinaryInstruction.h"
 #include "MoveInstruction.h"
 #include "GotoInstruction.h"
+#include "CondGotoInstruction.h"
 
 /// @brief 构造函数
 /// @param _root AST的根
@@ -768,8 +769,7 @@ bool IRGenerator::ir_function_call(ast_node * node)
 /// @return 翻译是否成功，true：成功，false：失败
 bool IRGenerator::ir_relational(ast_node * node)
 {
-	// 关系表达式：a < b, a > b, a <= b, a >= b, a == b, a != b
-	// 暂时实现：根据条件生成临时变量保存结果（1或0）
+	Function * func = module->getCurrentFunction();
 
 	ast_node * left_node = ir_visit_ast_node(node->sons[0]);
 	ast_node * right_node = ir_visit_ast_node(node->sons[1]);
@@ -781,25 +781,47 @@ bool IRGenerator::ir_relational(ast_node * node)
 	Value * left_val = left_node->val;
 	Value * right_val = right_node->val;
 
-	// 对于关系运算，生成两个临时变量，分别存储0和1
-	// 然后通过条件分支来选择返回值（需要后续实现条件分支）
-	// 暂时简化：直接返回一个SUB结果的绝对值来表示真假
-	// 真正的实现应该是条件跳转+赋值
-
-	// 暂时使用SUB指令计算差值作为占位符
-	// 真正的实现应该根据条件生成条件分支指令
-	BinaryInstruction * inst = new BinaryInstruction(
-		module->getCurrentFunction(),
-		IRInstOperator::IRINST_OP_SUB_I,
-		left_val,
-		right_val,
-		left_val->getType()
-	);
-
 	node->blockInsts.addInst(left_node->blockInsts);
 	node->blockInsts.addInst(right_node->blockInsts);
-	node->blockInsts.addInst(inst);
-	node->val = inst;
+
+	// 根据AST关系运算符确定IR比较操作码
+	IRInstOperator cmp_op;
+	switch (node->node_type) {
+		case ast_operator_type::AST_OP_LT:
+			cmp_op = IRInstOperator::IRINST_OP_CMP_LT;
+			break;
+		case ast_operator_type::AST_OP_GT:
+			cmp_op = IRInstOperator::IRINST_OP_CMP_GT;
+			break;
+		case ast_operator_type::AST_OP_LE:
+			cmp_op = IRInstOperator::IRINST_OP_CMP_LE;
+			break;
+		case ast_operator_type::AST_OP_GE:
+			cmp_op = IRInstOperator::IRINST_OP_CMP_GE;
+			break;
+		case ast_operator_type::AST_OP_EQ:
+			cmp_op = IRInstOperator::IRINST_OP_CMP_EQ;
+			break;
+		case ast_operator_type::AST_OP_NE:
+			cmp_op = IRInstOperator::IRINST_OP_CMP_NE;
+			break;
+		default:
+			return false;
+	}
+
+	// 生成比较指令，结果为i1
+	BinaryInstruction * cmp_inst = new BinaryInstruction(
+		func, cmp_op, left_val, right_val, IntegerType::getTypeBool());
+	node->blockInsts.addInst(cmp_inst);
+
+	if (node->trueLabel != nullptr && node->falseLabel != nullptr) {
+		// 用作条件表达式（如if/while条件），产生条件分支
+		node->blockInsts.addInst(new CondGotoInstruction(func, cmp_inst, node->trueLabel, node->falseLabel));
+		node->val = nullptr;
+	} else {
+		// 用作值表达式，比较指令的结果就是0/1值
+		node->val = cmp_inst;
+	}
 
 	return true;
 }
@@ -809,36 +831,70 @@ bool IRGenerator::ir_relational(ast_node * node)
 /// @return 翻译是否成功，true：成功，false：失败
 bool IRGenerator::ir_logical_and(ast_node * node)
 {
-	// 逻辑与：a && b
-	// 短路求值：如果a为假，不计算b
+	Function * func = module->getCurrentFunction();
 
-	// 暂时简化实现：直接计算两个操作数的SUB，然后进行逻辑运算
-	// 真正的实现应该是条件分支
+	// 如果没有继承标签（独立求值），则需要创建标签和结果变量
+	LabelInstruction * true_label = node->trueLabel;
+	LabelInstruction * false_label = node->falseLabel;
+	LabelInstruction * end_label = nullptr;
+	Value * result = nullptr;
 
-	ast_node * left_node = ir_visit_ast_node(node->sons[0]);
-	if (!left_node) {
-		return false;
+	if (!true_label || !false_label) {
+		// 独立求值，创建标签用于产生0/1结果值
+		true_label = new LabelInstruction(func);
+		false_label = new LabelInstruction(func);
+		end_label = new LabelInstruction(func);
+		result = module->newVarValue(IntegerType::getTypeInt());
+		node->trueLabel = true_label;
+		node->falseLabel = false_label;
 	}
 
-	ast_node * right_node = ir_visit_ast_node(node->sons[1]);
-	if (!right_node) {
-		return false;
+	// 短路的中间标签
+	LabelInstruction * and_cont = new LabelInstruction(func);
+
+	// 左操作数：如果为假，跳转到false_label（短路）
+	ast_node * left_child = node->sons[0];
+	left_child->trueLabel = and_cont;
+	left_child->falseLabel = false_label;
+
+	ast_node * left_node = ir_visit_ast_node(left_child);
+	if (!left_node) return false;
+
+	// 检查左操作数是否需要产生条件分支
+	if (left_node->val != nullptr) {
+		left_node->blockInsts.addInst(new CondGotoInstruction(func, left_node->val, left_child->trueLabel, left_child->falseLabel));
 	}
 
 	node->blockInsts.addInst(left_node->blockInsts);
+	node->blockInsts.addInst(and_cont);
+
+	// 右操作数：如果为真，跳转到true_label
+	ast_node * right_child = node->sons[1];
+	right_child->trueLabel = true_label;
+	right_child->falseLabel = false_label;
+
+	ast_node * right_node = ir_visit_ast_node(right_child);
+	if (!right_node) return false;
+
+	// 检查右操作数是否需要产生条件分支
+	if (right_node->val != nullptr) {
+		right_node->blockInsts.addInst(new CondGotoInstruction(func, right_node->val, right_child->trueLabel, right_child->falseLabel));
+	}
+
 	node->blockInsts.addInst(right_node->blockInsts);
 
-	// 使用SUB指令计算两个值的差作为占位符
-	BinaryInstruction * inst = new BinaryInstruction(
-		module->getCurrentFunction(),
-		IRInstOperator::IRINST_OP_ADD_I,  // 暂时使用ADD作为占位符
-		left_node->val,
-		right_node->val,
-		left_node->val->getType()
-	);
-
-	node->blockInsts.addInst(inst);
-	node->val = inst;
+	if (end_label) {
+		// 独立求值：真出口结果=1，假出口结果=0
+		node->blockInsts.addInst(true_label);
+		node->blockInsts.addInst(new MoveInstruction(func, result, module->newConstInt(1)));
+		node->blockInsts.addInst(new GotoInstruction(func, end_label));
+		node->blockInsts.addInst(false_label);
+		node->blockInsts.addInst(new MoveInstruction(func, result, module->newConstInt(0)));
+		node->blockInsts.addInst(end_label);
+		node->val = result;
+	} else {
+		node->val = nullptr;
+	}
 
 	return true;
 }
@@ -848,36 +904,67 @@ bool IRGenerator::ir_logical_and(ast_node * node)
 /// @return 翻译是否成功，true：成功，false：失败
 bool IRGenerator::ir_logical_or(ast_node * node)
 {
-	// 逻辑或：a || b
-	// 短路求值：如果a为真，不计算b
+	Function * func = module->getCurrentFunction();
 
-	// 暂时简化实现：直接计算两个操作数的ADD，然后进行逻辑运算
-	// 真正的实现应该是条件分支
+	// 如果没有继承标签（独立求值），则需要创建标签和结果变量
+	LabelInstruction * true_label = node->trueLabel;
+	LabelInstruction * false_label = node->falseLabel;
+	LabelInstruction * end_label = nullptr;
+	Value * result = nullptr;
 
-	ast_node * left_node = ir_visit_ast_node(node->sons[0]);
-	if (!left_node) {
-		return false;
+	if (!true_label || !false_label) {
+		true_label = new LabelInstruction(func);
+		false_label = new LabelInstruction(func);
+		end_label = new LabelInstruction(func);
+		result = module->newVarValue(IntegerType::getTypeInt());
+		node->trueLabel = true_label;
+		node->falseLabel = false_label;
 	}
 
-	ast_node * right_node = ir_visit_ast_node(node->sons[1]);
-	if (!right_node) {
-		return false;
+	// 短路的中间标签
+	LabelInstruction * or_cont = new LabelInstruction(func);
+
+	// 左操作数：如果为真，跳转到true_label（短路）
+	ast_node * left_child = node->sons[0];
+	left_child->trueLabel = true_label;
+	left_child->falseLabel = or_cont;
+
+	ast_node * left_node = ir_visit_ast_node(left_child);
+	if (!left_node) return false;
+
+	if (left_node->val != nullptr) {
+		left_node->blockInsts.addInst(new CondGotoInstruction(func, left_node->val, left_child->trueLabel, left_child->falseLabel));
 	}
 
 	node->blockInsts.addInst(left_node->blockInsts);
+	node->blockInsts.addInst(or_cont);
+
+	// 右操作数：如果为真，跳转到true_label，否则到false_label
+	ast_node * right_child = node->sons[1];
+	right_child->trueLabel = true_label;
+	right_child->falseLabel = false_label;
+
+	ast_node * right_node = ir_visit_ast_node(right_child);
+	if (!right_node) return false;
+
+	if (right_node->val != nullptr) {
+		right_node->blockInsts.addInst(new CondGotoInstruction(func, right_node->val, right_child->trueLabel, right_child->falseLabel));
+	}
+
 	node->blockInsts.addInst(right_node->blockInsts);
 
-	// 使用ADD指令计算两个值的和作为占位符
-	BinaryInstruction * inst = new BinaryInstruction(
-		module->getCurrentFunction(),
-		IRInstOperator::IRINST_OP_ADD_I,
-		left_node->val,
-		right_node->val,
-		left_node->val->getType()
-	);
-
-	node->blockInsts.addInst(inst);
-	node->val = inst;
+	if (end_label) {
+		// 独立求值：真出口结果=1，假出口结果=0
+		node->blockInsts.addInst(true_label);
+		node->blockInsts.addInst(new MoveInstruction(func, result, module->newConstInt(1)));
+		node->blockInsts.addInst(new GotoInstruction(func, end_label));
+		node->blockInsts.addInst(false_label);
+		node->blockInsts.addInst(new MoveInstruction(func, result, module->newConstInt(0)));
+		node->blockInsts.addInst(end_label);
+		node->val = result;
+	} else {
+		node->val = nullptr;
+	}
 
 	return true;
 }
@@ -887,34 +974,47 @@ bool IRGenerator::ir_logical_or(ast_node * node)
 /// @return 翻译是否成功，true：成功，false：失败
 bool IRGenerator::ir_logical_not(ast_node * node)
 {
-	// 逻辑非：!a
-	// 如果a为0，结果为1；如果a非0，结果为0
+	Function * func = module->getCurrentFunction();
 
-	// 暂时简化实现：使用NEG指令获取相反数作为占位符
-	// 真正的实现应该是EQ指令与0比较
+	// 如果没有继承标签（独立求值），则需要创建标签和结果变量
+	LabelInstruction * true_label = node->trueLabel;
+	LabelInstruction * false_label = node->falseLabel;
+	LabelInstruction * end_label = nullptr;
+	Value * result = nullptr;
 
-	ast_node * child_node = ir_visit_ast_node(node->sons[0]);
-	if (!child_node) {
-		return false;
+	if (!true_label || !false_label) {
+		true_label = new LabelInstruction(func);
+		false_label = new LabelInstruction(func);
+		end_label = new LabelInstruction(func);
+		result = module->newVarValue(IntegerType::getTypeInt());
 	}
 
-	Value * child_val = child_node->val;
+	// 逻辑非：翻转真/假出口标签
+	ast_node * child = node->sons[0];
+	child->trueLabel = false_label;
+	child->falseLabel = true_label;
 
-	// 创建一个零值
-	Value * zero = module->newConstInt(0);
+	ast_node * child_node = ir_visit_ast_node(child);
+	if (!child_node) return false;
 
-	// 使用SUB指令：0 - child_val
-	BinaryInstruction * inst = new BinaryInstruction(
-		module->getCurrentFunction(),
-		IRInstOperator::IRINST_OP_SUB_I,
-		zero,
-		child_val,
-		child_val->getType()
-	);
+	if (child_node->val != nullptr) {
+		child_node->blockInsts.addInst(new CondGotoInstruction(func, child_node->val, child->trueLabel, child->falseLabel));
+	}
 
 	node->blockInsts.addInst(child_node->blockInsts);
-	node->blockInsts.addInst(inst);
-	node->val = inst;
+
+	if (end_label) {
+		// 独立求值：真出口结果=1，假出口结果=0
+		node->blockInsts.addInst(true_label);
+		node->blockInsts.addInst(new MoveInstruction(func, result, module->newConstInt(1)));
+		node->blockInsts.addInst(new GotoInstruction(func, end_label));
+		node->blockInsts.addInst(false_label);
+		node->blockInsts.addInst(new MoveInstruction(func, result, module->newConstInt(0)));
+		node->blockInsts.addInst(end_label);
+		node->val = result;
+	} else {
+		node->val = nullptr;
+	}
 
 	return true;
 }
@@ -924,57 +1024,56 @@ bool IRGenerator::ir_logical_not(ast_node * node)
 /// @return 翻译是否成功，true：成功，false：失败
 bool IRGenerator::ir_if(ast_node * node)
 {
-	// if (condition) then_stmt [else else_stmt]
-
 	Function * currentFunc = module->getCurrentFunction();
 
-	// 生成label
-	static int if_counter = 0;
+	// 生成三个label：真语句体入口、假语句体入口、出口
 	LabelInstruction * then_label = new LabelInstruction(currentFunc);
 	LabelInstruction * else_label = new LabelInstruction(currentFunc);
 	LabelInstruction * end_label = new LabelInstruction(currentFunc);
-	if_counter++;
 
-	// 计算条件表达式
-	ast_node * cond_node = ir_visit_ast_node(node->sons[0]);
+	// 设置条件表达式的继承标签：真出口 → then_label，假出口 → else_label
+	ast_node * cond_child = node->sons[0];
+	cond_child->trueLabel = then_label;
+	cond_child->falseLabel = else_label;
+
+	// 计算条件表达式（其内部会使用继承标签产生条件分支）
+	ast_node * cond_node = ir_visit_ast_node(cond_child);
 	if (!cond_node) {
 		return false;
 	}
 
 	node->blockInsts.addInst(cond_node->blockInsts);
 
-	// 条件跳转：如果条件为真，跳转到then_label，否则跳转到else_label（或end_label）
-	// 暂时实现：直接生成无条件跳转到then_label（真正实现需要条件跳转指令）
+	// 如果条件表达式没有消费标签（如简单变量），则在这里产生条件分支
+	if (cond_node->val != nullptr) {
+		node->blockInsts.addInst(new CondGotoInstruction(currentFunc, cond_node->val, then_label, else_label));
+	}
 
-	// 计算then分支
+	// then分支
+	node->blockInsts.addInst(then_label);
 	ast_node * then_node = ir_visit_ast_node(node->sons[1]);
 	if (!then_node) {
 		return false;
 	}
-
-	node->blockInsts.addInst(then_label);
 	node->blockInsts.addInst(then_node->blockInsts);
 	node->blockInsts.addInst(new GotoInstruction(currentFunc, end_label));
 
-	// 计算else分支（如果存在）
+	// else分支（如果存在）
+	node->blockInsts.addInst(else_label);
 	if (node->sons.size() >= 3) {
 		ast_node * else_node = ir_visit_ast_node(node->sons[2]);
 		if (!else_node) {
 			return false;
 		}
-
-		node->blockInsts.addInst(else_label);
 		node->blockInsts.addInst(else_node->blockInsts);
-		node->blockInsts.addInst(new GotoInstruction(currentFunc, end_label));
-	} else {
-		// 没有else分支，直接跳转到end
-		node->blockInsts.addInst(else_label);
-		node->blockInsts.addInst(new GotoInstruction(currentFunc, end_label));
 	}
+	// 无论有无else，都跳转到end（无else时直接穿过else_label）
+	node->blockInsts.addInst(new GotoInstruction(currentFunc, end_label));
 
-	// end_label
+	// 出口label
 	node->blockInsts.addInst(end_label);
 
+	node->val = nullptr;
 	return true;
 }
 
@@ -983,16 +1082,12 @@ bool IRGenerator::ir_if(ast_node * node)
 /// @return 翻译是否成功，true：成功，false：失败
 bool IRGenerator::ir_while(ast_node * node)
 {
-	// while (condition) body
-
 	Function * currentFunc = module->getCurrentFunction();
 
-	// 生成label
-	static int while_counter = 0;
+	// 生成三个label：循环入口、循环体入口、循环出口
 	LabelInstruction * cond_label = new LabelInstruction(currentFunc);
 	LabelInstruction * body_label = new LabelInstruction(currentFunc);
 	LabelInstruction * end_label = new LabelInstruction(currentFunc);
-	while_counter++;
 
 	// 保存当前循环的break和continue标签，用于嵌套循环
 	LabelInstruction * prev_break_label = current_break_label;
@@ -1000,18 +1095,28 @@ bool IRGenerator::ir_while(ast_node * node)
 	current_break_label = end_label;
 	current_continue_label = cond_label;
 
-	// 条件检查标签
+	// 循环入口标签
 	node->blockInsts.addInst(cond_label);
 
-	// 计算条件表达式
-	ast_node * cond_node = ir_visit_ast_node(node->sons[0]);
+	// 设置条件表达式的继承标签：真出口 → body_label，假出口 → end_label
+	ast_node * cond_child = node->sons[0];
+	cond_child->trueLabel = body_label;
+	cond_child->falseLabel = end_label;
+
+	// 计算条件表达式（其内部会使用继承标签产生条件分支）
+	ast_node * cond_node = ir_visit_ast_node(cond_child);
 	if (!cond_node) {
 		return false;
 	}
 
 	node->blockInsts.addInst(cond_node->blockInsts);
 
-	// 条件跳转到body或end
+	// 如果条件表达式没有消费标签（如简单变量），则在这里产生条件分支
+	if (cond_node->val != nullptr) {
+		node->blockInsts.addInst(new CondGotoInstruction(currentFunc, cond_node->val, body_label, end_label));
+	}
+
+	// 循环体入口标签
 	node->blockInsts.addInst(body_label);
 
 	// 循环体
@@ -1021,15 +1126,17 @@ bool IRGenerator::ir_while(ast_node * node)
 	}
 
 	node->blockInsts.addInst(body_node->blockInsts);
+	// 循环体结束后跳回条件检查
 	node->blockInsts.addInst(new GotoInstruction(currentFunc, cond_label));
 
-	// 循环结束标签
+	// 循环出口标签
 	node->blockInsts.addInst(end_label);
 
 	// 恢复前一个循环的标签
 	current_break_label = prev_break_label;
 	current_continue_label = prev_continue_label;
 
+	node->val = nullptr;
 	return true;
 }
 

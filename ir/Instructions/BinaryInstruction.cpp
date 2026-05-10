@@ -3,8 +3,8 @@
 /// @brief 二元操作指令
 ///
 /// @author zenglj (zenglj@live.com)
-/// @version 1.0
-/// @date 2024-09-29
+/// @version 1.1
+/// @date 2024-11-23
 ///
 /// @copyright Copyright (c) 2024
 ///
@@ -12,6 +12,7 @@
 /// <table>
 /// <tr><th>Date       <th>Version <th>Author  <th>Description
 /// <tr><td>2024-09-29 <td>1.0     <td>zenglj  <td>新建
+/// <tr><td>2024-11-23 <td>1.1     <td>zenglj  <td>追加比较指令
 /// </table>
 ///
 #include "BinaryInstruction.h"
@@ -61,6 +62,25 @@ void BinaryInstruction::toString(std::string & str)
 
 			// 求余指令，二元运算
 			str = getIRName() + " = mod " + src1->getIRName() + "," + src2->getIRName();
+			break;
+
+		case IRInstOperator::IRINST_OP_CMP_EQ:
+			str = getIRName() + " = icmp eq " + src1->getIRName() + ", " + src2->getIRName();
+			break;
+		case IRInstOperator::IRINST_OP_CMP_NE:
+			str = getIRName() + " = icmp ne " + src1->getIRName() + ", " + src2->getIRName();
+			break;
+		case IRInstOperator::IRINST_OP_CMP_LT:
+			str = getIRName() + " = icmp lt " + src1->getIRName() + ", " + src2->getIRName();
+			break;
+		case IRInstOperator::IRINST_OP_CMP_GT:
+			str = getIRName() + " = icmp gt " + src1->getIRName() + ", " + src2->getIRName();
+			break;
+		case IRInstOperator::IRINST_OP_CMP_LE:
+			str = getIRName() + " = icmp le " + src1->getIRName() + ", " + src2->getIRName();
+			break;
+		case IRInstOperator::IRINST_OP_CMP_GE:
+			str = getIRName() + " = icmp ge " + src1->getIRName() + ", " + src2->getIRName();
 			break;
 
 		default:

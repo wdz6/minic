@@ -157,27 +157,28 @@ std::any MiniCCSTVisitor::visitBlockItem(MiniCParser::BlockItemContext * ctx)
 /// @param ctx CST上下文
 std::any MiniCCSTVisitor::visitStatement(MiniCParser::StatementContext * ctx)
 {
-	// 识别的文法产生式：statement: T_ID T_ASSIGN expr T_SEMICOLON  # assignStatement
-	// | T_RETURN expr T_SEMICOLON # returnStatement
-	// | block  # blockStatement
-	// | expr ? T_SEMICOLON #expressionStatement;
-	if (Instanceof(assignCtx, MiniCParser::AssignStatementContext *, ctx)) {
+	// 识别所有statement alternatives
+	if (auto assignCtx = dynamic_cast<MiniCParser::AssignStatementContext *>(ctx)) {
 		return visitAssignStatement(assignCtx);
-	} else if (Instanceof(returnCtx, MiniCParser::ReturnStatementContext *, ctx)) {
+	} else if (auto returnCtx = dynamic_cast<MiniCParser::ReturnStatementContext *>(ctx)) {
 		return visitReturnStatement(returnCtx);
-	} else if (Instanceof(blockCtx, MiniCParser::BlockStatementContext *, ctx)) {
+	} else if (auto ifCtx = dynamic_cast<MiniCParser::IfStatementContext *>(ctx)) {
+		return visitIfStatement(ifCtx);
+	} else if (auto whileCtx = dynamic_cast<MiniCParser::WhileStatementContext *>(ctx)) {
+		return visitWhileStatement(whileCtx);
+	} else if (auto breakCtx = dynamic_cast<MiniCParser::BreakStatementContext *>(ctx)) {
+		return visitBreakStatement(breakCtx);
+	} else if (auto continueCtx = dynamic_cast<MiniCParser::ContinueStatementContext *>(ctx)) {
+		return visitContinueStatement(continueCtx);
+	} else if (auto blockCtx = dynamic_cast<MiniCParser::BlockStatementContext *>(ctx)) {
 		return visitBlockStatement(blockCtx);
-	} else if (Instanceof(exprCtx, MiniCParser::ExpressionStatementContext *, ctx)) {
+	} else if (auto exprCtx = dynamic_cast<MiniCParser::ExpressionStatementContext *>(ctx)) {
 		return visitExpressionStatement(exprCtx);
 	}
 
 	return nullptr;
 }
 
-///
-/// @brief 非终结运算符statement中的returnStatement的遍历
-/// @param ctx CST上下文
-///
 std::any MiniCCSTVisitor::visitReturnStatement(MiniCParser::ReturnStatementContext * ctx)
 {
 	// 识别的文法产生式：returnStatement -> T_RETURN expr T_SEMICOLON
@@ -296,20 +297,20 @@ std::any MiniCCSTVisitor::visitRelOp(MiniCParser::RelOpContext * ctx)
 	// 识别的文法产生式：relOp : T_LT | T_GT | T_LE | T_GE | T_EQ | T_NE
 
 	if (ctx->T_LT()) {
-		return ast_operator_type::AST_OP_LT;
+		return std::any(ast_operator_type::AST_OP_LT);
 	} else if (ctx->T_GT()) {
-		return ast_operator_type::AST_OP_GT;
+		return std::any(ast_operator_type::AST_OP_GT);
 	} else if (ctx->T_LE()) {
-		return ast_operator_type::AST_OP_LE;
+		return std::any(ast_operator_type::AST_OP_LE);
 	} else if (ctx->T_GE()) {
-		return ast_operator_type::AST_OP_GE;
+		return std::any(ast_operator_type::AST_OP_GE);
 	} else if (ctx->T_EQ()) {
-		return ast_operator_type::AST_OP_EQ;
+		return std::any(ast_operator_type::AST_OP_EQ);
 	} else if (ctx->T_NE()) {
-		return ast_operator_type::AST_OP_NE;
+		return std::any(ast_operator_type::AST_OP_NE);
 	}
 
-	return ast_operator_type::AST_OP_MAX;
+	return std::any(ast_operator_type::AST_OP_MAX);
 }
 
 std::any MiniCCSTVisitor::visitAssignStatement(MiniCParser::AssignStatementContext * ctx)
@@ -601,4 +602,49 @@ std::any MiniCCSTVisitor::visitExpressionStatement(MiniCParser::ExpressionStatem
 		// 直接返回空指针，需要再把语句加入到语句块时要注意判断，空语句不要加入
 		return nullptr;
 	}
+}
+std::any MiniCCSTVisitor::visitIfStatement(MiniCParser::IfStatementContext * ctx)
+{
+	// 识别的文法产生式：T_IF T_L_PAREN expr T_R_PAREN statement (T_ELSE statement)?
+	
+	// 获取条件表达式
+	ast_node * cond = std::any_cast<ast_node *>(visitExpr(ctx->expr()));
+	
+	// 获取then分支
+	ast_node * then_stmt = std::any_cast<ast_node *>(visitStatement(ctx->statement(0)));
+	
+	// 获取else分支（如果存在）
+	ast_node * else_stmt = nullptr;
+	if (ctx->T_ELSE()) {
+		else_stmt = std::any_cast<ast_node *>(visitStatement(ctx->statement(1)));
+	}
+	
+	// 创建if节点
+	return ast_node::create_if_stmt(cond, then_stmt, else_stmt);
+}
+
+std::any MiniCCSTVisitor::visitWhileStatement(MiniCParser::WhileStatementContext * ctx)
+{
+	// 识别的文法产生式：T_WHILE T_L_PAREN expr T_R_PAREN statement
+	
+	// 获取条件表达式
+	ast_node * cond = std::any_cast<ast_node *>(visitExpr(ctx->expr()));
+	
+	// 获取循环体
+	ast_node * body = std::any_cast<ast_node *>(visitStatement(ctx->statement()));
+	
+	// 创建while节点
+	return ast_node::create_while_stmt(cond, body);
+}
+
+std::any MiniCCSTVisitor::visitBreakStatement(MiniCParser::BreakStatementContext * ctx)
+{
+	// 识别的文法产生式：T_BREAK T_SEMICOLON
+	return ast_node::create_break_stmt();
+}
+
+std::any MiniCCSTVisitor::visitContinueStatement(MiniCParser::ContinueStatementContext * ctx)
+{
+	// 识别的文法产生式：T_CONTINUE T_SEMICOLON
+	return ast_node::create_continue_stmt();
 }

@@ -58,6 +58,27 @@ enum class IRInstOperator : std::int8_t {
 	/// @brief 实参ARG指令，单目运算
 	IRINST_OP_ARG,
 
+	/// @brief 条件分支指令，根据条件值跳转到真标签或假标签
+	IRINST_OP_COND_GOTO,
+
+	/// @brief 比较相等指令，二元运算，结果0或1
+	IRINST_OP_CMP_EQ,
+
+	/// @brief 比较不等指令，二元运算，结果0或1
+	IRINST_OP_CMP_NE,
+
+	/// @brief 比较小于指令，二元运算，结果0或1
+	IRINST_OP_CMP_LT,
+
+	/// @brief 比较大于指令，二元运算，结果0或1
+	IRINST_OP_CMP_GT,
+
+	/// @brief 比较小于等于指令，二元运算，结果0或1
+	IRINST_OP_CMP_LE,
+
+	/// @brief 比较大于等于指令，二元运算，结果0或1
+	IRINST_OP_CMP_GE,
+
 	/* 后续可追加其他的IR指令 */
 
 	/// @brief 最大指令码，也是无效指令
