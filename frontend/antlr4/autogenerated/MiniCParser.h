@@ -17,7 +17,7 @@ public:
     T_MOD = 12, T_LE = 13, T_GE = 14, T_EQ = 15, T_NE = 16, T_LT = 17, T_GT = 18, 
     T_AND = 19, T_OR = 20, T_NOT = 21, T_RETURN = 22, T_IF = 23, T_ELSE = 24, 
     T_WHILE = 25, T_BREAK = 26, T_CONTINUE = 27, T_INT = 28, T_VOID = 29, 
-    T_ID = 30, T_DIGIT = 31, WS = 32, LINE_COMMENT = 33
+    T_ID = 30, T_DIGIT = 31, WS = 32, LINE_COMMENT = 33, BLOCK_COMMENT = 34
   };
 
   enum {

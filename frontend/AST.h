@@ -26,6 +26,8 @@
 #include "Value.h"
 #include "VoidType.h"
 
+class LabelInstruction;
+
 ///
 /// @brief AST节点的类型。C++专门因为枚举类来区分C语言的结构体
 ///
@@ -382,4 +384,14 @@ public:
 	/// @brief 在进入block等节点时是否要进行作用域管理。默认要做。
 	///
 	bool needScope = true;
+
+	///
+	/// @brief 继承属性：条件为真时的出口标签，用于短路求值
+	///
+	class LabelInstruction * trueLabel = nullptr;
+
+	///
+	/// @brief 继承属性：条件为假时的出口标签，用于短路求值
+	///
+	class LabelInstruction * falseLabel = nullptr;
 };

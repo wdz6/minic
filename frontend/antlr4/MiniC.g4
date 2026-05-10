@@ -139,3 +139,4 @@ T_DIGIT: '0' [0-7]+ // 八进制
 WS: [ \r\n\t]+ -> skip;
 
 LINE_COMMENT: '//' ~[\r\n]* -> skip;
+BLOCK_COMMENT: '/*' .*? '*/' -> skip;
