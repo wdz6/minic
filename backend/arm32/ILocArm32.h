@@ -174,6 +174,19 @@ public:
 	/// @param arg3 源操作数3 (Ra)
 	void inst(std::string op, std::string rs, std::string arg1, std::string arg2, std::string arg3);
 
+	/// @brief 单操作数条件指令（如 b{cond} label）
+	/// @param op 操作码
+	/// @param cond 条件码
+	/// @param rs 操作数
+	void inst_cond(std::string op, std::string cond, std::string rs);
+
+	/// @brief 双操作数条件指令（如 mov{cond} rd, #1）
+	/// @param op 操作码
+	/// @param cond 条件码
+	/// @param rs 操作数
+	/// @param arg1 源操作数
+	void inst_cond(std::string op, std::string cond, std::string rs, std::string arg1);
+
 	/// @brief 加载变量到寄存器
 	/// @param rs_reg_no 结果寄存器
 	/// @param var 变量

@@ -80,10 +80,23 @@ protected:
 	void translate_div_int32(Instruction * inst);
 	void translate_mod_int32(Instruction * inst);
 
+	void translate_cmp_eq(Instruction * inst);
+	void translate_cmp_ne(Instruction * inst);
+	void translate_cmp_lt(Instruction * inst);
+	void translate_cmp_gt(Instruction * inst);
+	void translate_cmp_le(Instruction * inst);
+	void translate_cmp_ge(Instruction * inst);
+	void translate_cond_goto(Instruction * inst);
+
 	/// @brief 二元操作指令翻译成ARM32汇编
 	/// @param inst IR指令
 	/// @param operator_name 操作码
 	void translate_two_operator(Instruction * inst, string operator_name);
+
+	/// @brief 比较操作指令翻译成ARM32汇编
+	/// @param inst IR指令
+	/// @param arm_cond ARM 条件码后缀 (eq/ne/lt/gt/le/ge)
+	void translate_cmp(Instruction * inst, std::string arm_cond);
 
 	/// @brief 函数调用指令翻译成ARM32汇编
 	/// @param inst IR指令

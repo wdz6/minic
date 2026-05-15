@@ -26,6 +26,7 @@
 
 #include "LabelInstruction.h"
 #include "GotoInstruction.h"
+#include "CondGotoInstruction.h"
 #include "FuncCallInstruction.h"
 #include "MoveInstruction.h"
 
@@ -50,6 +51,15 @@ InstSelectorArm32::InstSelectorArm32(
 	translator_handlers[IRInstOperator::IRINST_OP_MUL_I] = &InstSelectorArm32::translate_mul_int32;
 	translator_handlers[IRInstOperator::IRINST_OP_DIV_I] = &InstSelectorArm32::translate_div_int32;
 	translator_handlers[IRInstOperator::IRINST_OP_MOD_I] = &InstSelectorArm32::translate_mod_int32;
+
+	translator_handlers[IRInstOperator::IRINST_OP_CMP_EQ] = &InstSelectorArm32::translate_cmp_eq;
+	translator_handlers[IRInstOperator::IRINST_OP_CMP_NE] = &InstSelectorArm32::translate_cmp_ne;
+	translator_handlers[IRInstOperator::IRINST_OP_CMP_LT] = &InstSelectorArm32::translate_cmp_lt;
+	translator_handlers[IRInstOperator::IRINST_OP_CMP_GT] = &InstSelectorArm32::translate_cmp_gt;
+	translator_handlers[IRInstOperator::IRINST_OP_CMP_LE] = &InstSelectorArm32::translate_cmp_le;
+	translator_handlers[IRInstOperator::IRINST_OP_CMP_GE] = &InstSelectorArm32::translate_cmp_ge;
+
+	translator_handlers[IRInstOperator::IRINST_OP_COND_GOTO] = &InstSelectorArm32::translate_cond_goto;
 
 	translator_handlers[IRInstOperator::IRINST_OP_FUNC_CALL] = &InstSelectorArm32::translate_call;
 	translator_handlers[IRInstOperator::IRINST_OP_ARG] = &InstSelectorArm32::translate_arg;
@@ -430,6 +440,106 @@ void InstSelectorArm32::translate_mod_int32(Instruction * inst)
     simpleRegisterAllocator.free(arg2);
     simpleRegisterAllocator.free(result);
     simpleRegisterAllocator.free(temp_div_reg_no); // Free the temporary register for division result
+}
+
+/// @brief 比较操作指令翻译成ARM32汇编（通用）
+/// @param inst IR指令
+/// @param arm_cond ARM 条件码后缀 (eq/ne/lt/gt/le/ge)
+void InstSelectorArm32::translate_cmp(Instruction * inst, std::string arm_cond)
+{
+    Value * result = inst;
+    Value * arg1 = inst->getOperand(0);
+    Value * arg2 = inst->getOperand(1);
+
+    int32_t arg1_reg_no = arg1->getRegId();
+    int32_t arg2_reg_no = arg2->getRegId();
+    int32_t result_reg_no = inst->getRegId();
+    int32_t load_result_reg_no, load_arg1_reg_no, load_arg2_reg_no;
+
+    if (arg1_reg_no == -1) {
+        load_arg1_reg_no = simpleRegisterAllocator.Allocate(arg1);
+        iloc.load_var(load_arg1_reg_no, arg1);
+    } else {
+        load_arg1_reg_no = arg1_reg_no;
+    }
+
+    if (arg2_reg_no == -1) {
+        load_arg2_reg_no = simpleRegisterAllocator.Allocate(arg2);
+        iloc.load_var(load_arg2_reg_no, arg2);
+    } else {
+        load_arg2_reg_no = arg2_reg_no;
+    }
+
+    if (result_reg_no == -1) {
+        load_result_reg_no = simpleRegisterAllocator.Allocate(result);
+    } else {
+        load_result_reg_no = result_reg_no;
+    }
+
+    // cmp rn, rm  — 设置 NZCV 标志
+    iloc.inst("cmp",
+        PlatformArm32::regName[load_arg1_reg_no],
+        PlatformArm32::regName[load_arg2_reg_no]);
+
+    // mov rd, #0  — 默认结果为 0
+    iloc.inst("mov",
+        PlatformArm32::regName[load_result_reg_no],
+        "#0");
+
+    // mov{cond} rd, #1  — 条件成立则覆盖为 1
+    iloc.inst_cond("mov",
+        arm_cond,
+        PlatformArm32::regName[load_result_reg_no],
+        "#1");
+
+    if (result_reg_no == -1) {
+        iloc.store_var(load_result_reg_no, result, ARM32_TMP_REG_NO);
+    }
+
+    simpleRegisterAllocator.free(arg1);
+    simpleRegisterAllocator.free(arg2);
+    simpleRegisterAllocator.free(result);
+}
+
+void InstSelectorArm32::translate_cmp_eq(Instruction * inst) { translate_cmp(inst, "eq"); }
+void InstSelectorArm32::translate_cmp_ne(Instruction * inst) { translate_cmp(inst, "ne"); }
+void InstSelectorArm32::translate_cmp_lt(Instruction * inst) { translate_cmp(inst, "lt"); }
+void InstSelectorArm32::translate_cmp_gt(Instruction * inst) { translate_cmp(inst, "gt"); }
+void InstSelectorArm32::translate_cmp_le(Instruction * inst) { translate_cmp(inst, "le"); }
+void InstSelectorArm32::translate_cmp_ge(Instruction * inst) { translate_cmp(inst, "ge"); }
+
+/// @brief 条件跳转指令翻译成ARM32汇编
+/// @param inst IR指令
+void InstSelectorArm32::translate_cond_goto(Instruction * inst)
+{
+    Instanceof(condGoto, CondGotoInstruction *, inst);
+
+    Value * cond = inst->getOperand(0);
+    LabelInstruction * trueTarget = condGoto->getTrueTarget();
+    LabelInstruction * falseTarget = condGoto->getFalseTarget();
+
+    int32_t cond_reg_no = cond->getRegId();
+    int32_t load_cond_reg_no;
+
+    if (cond_reg_no == -1) {
+        load_cond_reg_no = simpleRegisterAllocator.Allocate(cond);
+        iloc.load_var(load_cond_reg_no, cond);
+    } else {
+        load_cond_reg_no = cond_reg_no;
+    }
+
+    // cmp rcond, #0  — 测试条件值是 0 还是非 0
+    iloc.inst("cmp",
+        PlatformArm32::regName[load_cond_reg_no],
+        "#0");
+
+    // bne true_label  — 非 0 跳真分支
+    iloc.inst_cond("b", "ne", trueTarget->getName());
+
+    // b false_label  — 0 跳假分支
+    iloc.inst("b", falseTarget->getName());
+
+    simpleRegisterAllocator.free(cond);
 }
 
 /// @brief 函数调用指令翻译成ARM32汇编

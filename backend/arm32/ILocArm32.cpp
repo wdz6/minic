@@ -255,6 +255,18 @@ void ILocArm32::inst(std::string op, std::string rs, std::string arg1, std::stri
     emit(op, rs, arg1, arg2, arg3);
 }
 
+/// @brief 单操作数条件指令（如 b{cond} label）
+void ILocArm32::inst_cond(std::string op, std::string cond, std::string rs)
+{
+    emit(op, rs, "", "", cond);
+}
+
+/// @brief 双操作数条件指令（如 mov{cond} rd, #1）
+void ILocArm32::inst_cond(std::string op, std::string cond, std::string rs, std::string arg1)
+{
+    emit(op, rs, arg1, "", cond);
+}
+
 ///
 /// @brief 注释指令，不包含分号
 ///
