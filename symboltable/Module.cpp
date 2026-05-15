@@ -32,6 +32,7 @@ Module::Module(std::string _name) : name(_name)
 	(void) newFunction("getint", IntegerType::getTypeInt(), {}, true);
 	// 加入内置函数putch
 	(void) newFunction("putch", VoidType::getType(), {new FormalParam{IntegerType::getTypeInt(), ""}}, true);
+	(void) newFunction("getch", IntegerType::getTypeInt(), {}, true);
 }
 
 /// @brief 进入作用域，如进入函数体块、语句块等
@@ -80,8 +81,8 @@ Function * Module::newFunction(std::string name, Type * returnType, std::vector<
 	}
 
 	// 根据形参创建形参类型清单
-	std::vector<Type *> paramsType(params.size());
-
+	std::vector<Type *> paramsType;
+	paramsType.reserve(params.size());
 	for (auto & param: params) {
 		paramsType.push_back(param->getType());
 	}

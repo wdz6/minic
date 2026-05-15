@@ -43,10 +43,11 @@ void minicParserInitialize() {
   assert(minicParserStaticData == nullptr);
   auto staticData = std::make_unique<MiniCParserStaticData>(
     std::vector<std::string>{
-      "compileUnit", "funcDef", "block", "blockItemList", "blockItem", "varDecl", 
-      "basicType", "varDef", "statement", "expr", "logicalOrExp", "logicalAndExp", 
-      "relationalExp", "relOp", "addExp", "mulExp", "mulOp", "addOp", "unaryExp", 
-      "primaryExp", "realParamList", "lVal"
+      "compileUnit", "funcDef", "funcType", "formalParamList", "formalParam", 
+      "block", "blockItemList", "blockItem", "varDecl", "basicType", "varDef", 
+      "statement", "expr", "logicalOrExp", "logicalAndExp", "relationalExp", 
+      "relOp", "addExp", "mulExp", "mulOp", "addOp", "unaryExp", "primaryExp", 
+      "realParamList", "lVal"
     },
     std::vector<std::string>{
       "", "'('", "')'", "';'", "'{'", "'}'", "'='", "','", "'+'", "'-'", 
@@ -63,71 +64,79 @@ void minicParserInitialize() {
     }
   );
   static const int32_t serializedATNSegment[] = {
-  	4,1,34,207,2,0,7,0,2,1,7,1,2,2,7,2,2,3,7,3,2,4,7,4,2,5,7,5,2,6,7,6,2,
+  	4,1,34,230,2,0,7,0,2,1,7,1,2,2,7,2,2,3,7,3,2,4,7,4,2,5,7,5,2,6,7,6,2,
   	7,7,7,2,8,7,8,2,9,7,9,2,10,7,10,2,11,7,11,2,12,7,12,2,13,7,13,2,14,7,
   	14,2,15,7,15,2,16,7,16,2,17,7,17,2,18,7,18,2,19,7,19,2,20,7,20,2,21,7,
-  	21,1,0,1,0,5,0,47,8,0,10,0,12,0,50,9,0,1,0,1,0,1,1,1,1,1,1,1,1,1,1,1,
-  	1,1,2,1,2,3,2,62,8,2,1,2,1,2,1,3,4,3,67,8,3,11,3,12,3,68,1,4,1,4,3,4,
-  	73,8,4,1,5,1,5,1,5,1,5,5,5,79,8,5,10,5,12,5,82,9,5,1,5,1,5,1,6,1,6,1,
-  	7,1,7,1,8,1,8,1,8,1,8,1,8,1,8,1,8,1,8,1,8,1,8,1,8,1,8,1,8,1,8,1,8,1,8,
-  	3,8,106,8,8,1,8,1,8,1,8,1,8,1,8,1,8,1,8,1,8,1,8,1,8,1,8,1,8,3,8,120,8,
-  	8,1,8,3,8,123,8,8,1,9,1,9,1,10,1,10,1,10,5,10,130,8,10,10,10,12,10,133,
-  	9,10,1,11,1,11,1,11,5,11,138,8,11,10,11,12,11,141,9,11,1,12,1,12,1,12,
-  	1,12,5,12,147,8,12,10,12,12,12,150,9,12,1,13,1,13,1,14,1,14,1,14,1,14,
-  	5,14,158,8,14,10,14,12,14,161,9,14,1,15,1,15,1,15,1,15,5,15,167,8,15,
-  	10,15,12,15,170,9,15,1,16,1,16,1,17,1,17,1,18,1,18,1,18,1,18,1,18,1,18,
-  	1,18,1,18,3,18,184,8,18,1,18,3,18,187,8,18,1,19,1,19,1,19,1,19,1,19,1,
-  	19,3,19,195,8,19,1,20,1,20,1,20,5,20,200,8,20,10,20,12,20,203,9,20,1,
-  	21,1,21,1,21,0,0,22,0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,
-  	36,38,40,42,0,3,1,0,13,18,1,0,10,12,1,0,8,9,211,0,48,1,0,0,0,2,53,1,0,
-  	0,0,4,59,1,0,0,0,6,66,1,0,0,0,8,72,1,0,0,0,10,74,1,0,0,0,12,85,1,0,0,
-  	0,14,87,1,0,0,0,16,122,1,0,0,0,18,124,1,0,0,0,20,126,1,0,0,0,22,134,1,
-  	0,0,0,24,142,1,0,0,0,26,151,1,0,0,0,28,153,1,0,0,0,30,162,1,0,0,0,32,
-  	171,1,0,0,0,34,173,1,0,0,0,36,186,1,0,0,0,38,194,1,0,0,0,40,196,1,0,0,
-  	0,42,204,1,0,0,0,44,47,3,2,1,0,45,47,3,10,5,0,46,44,1,0,0,0,46,45,1,0,
-  	0,0,47,50,1,0,0,0,48,46,1,0,0,0,48,49,1,0,0,0,49,51,1,0,0,0,50,48,1,0,
-  	0,0,51,52,5,0,0,1,52,1,1,0,0,0,53,54,5,28,0,0,54,55,5,30,0,0,55,56,5,
-  	1,0,0,56,57,5,2,0,0,57,58,3,4,2,0,58,3,1,0,0,0,59,61,5,4,0,0,60,62,3,
-  	6,3,0,61,60,1,0,0,0,61,62,1,0,0,0,62,63,1,0,0,0,63,64,5,5,0,0,64,5,1,
-  	0,0,0,65,67,3,8,4,0,66,65,1,0,0,0,67,68,1,0,0,0,68,66,1,0,0,0,68,69,1,
-  	0,0,0,69,7,1,0,0,0,70,73,3,16,8,0,71,73,3,10,5,0,72,70,1,0,0,0,72,71,
-  	1,0,0,0,73,9,1,0,0,0,74,75,3,12,6,0,75,80,3,14,7,0,76,77,5,7,0,0,77,79,
-  	3,14,7,0,78,76,1,0,0,0,79,82,1,0,0,0,80,78,1,0,0,0,80,81,1,0,0,0,81,83,
-  	1,0,0,0,82,80,1,0,0,0,83,84,5,3,0,0,84,11,1,0,0,0,85,86,5,28,0,0,86,13,
-  	1,0,0,0,87,88,5,30,0,0,88,15,1,0,0,0,89,90,5,22,0,0,90,91,3,18,9,0,91,
-  	92,5,3,0,0,92,123,1,0,0,0,93,94,3,42,21,0,94,95,5,6,0,0,95,96,3,18,9,
-  	0,96,97,5,3,0,0,97,123,1,0,0,0,98,99,5,23,0,0,99,100,5,1,0,0,100,101,
-  	3,18,9,0,101,102,5,2,0,0,102,105,3,16,8,0,103,104,5,24,0,0,104,106,3,
-  	16,8,0,105,103,1,0,0,0,105,106,1,0,0,0,106,123,1,0,0,0,107,108,5,25,0,
-  	0,108,109,5,1,0,0,109,110,3,18,9,0,110,111,5,2,0,0,111,112,3,16,8,0,112,
-  	123,1,0,0,0,113,114,5,26,0,0,114,123,5,3,0,0,115,116,5,27,0,0,116,123,
-  	5,3,0,0,117,123,3,4,2,0,118,120,3,18,9,0,119,118,1,0,0,0,119,120,1,0,
-  	0,0,120,121,1,0,0,0,121,123,5,3,0,0,122,89,1,0,0,0,122,93,1,0,0,0,122,
-  	98,1,0,0,0,122,107,1,0,0,0,122,113,1,0,0,0,122,115,1,0,0,0,122,117,1,
-  	0,0,0,122,119,1,0,0,0,123,17,1,0,0,0,124,125,3,20,10,0,125,19,1,0,0,0,
-  	126,131,3,22,11,0,127,128,5,20,0,0,128,130,3,22,11,0,129,127,1,0,0,0,
-  	130,133,1,0,0,0,131,129,1,0,0,0,131,132,1,0,0,0,132,21,1,0,0,0,133,131,
-  	1,0,0,0,134,139,3,24,12,0,135,136,5,19,0,0,136,138,3,24,12,0,137,135,
-  	1,0,0,0,138,141,1,0,0,0,139,137,1,0,0,0,139,140,1,0,0,0,140,23,1,0,0,
-  	0,141,139,1,0,0,0,142,148,3,28,14,0,143,144,3,26,13,0,144,145,3,28,14,
-  	0,145,147,1,0,0,0,146,143,1,0,0,0,147,150,1,0,0,0,148,146,1,0,0,0,148,
-  	149,1,0,0,0,149,25,1,0,0,0,150,148,1,0,0,0,151,152,7,0,0,0,152,27,1,0,
-  	0,0,153,159,3,30,15,0,154,155,3,34,17,0,155,156,3,30,15,0,156,158,1,0,
-  	0,0,157,154,1,0,0,0,158,161,1,0,0,0,159,157,1,0,0,0,159,160,1,0,0,0,160,
-  	29,1,0,0,0,161,159,1,0,0,0,162,168,3,36,18,0,163,164,3,32,16,0,164,165,
-  	3,36,18,0,165,167,1,0,0,0,166,163,1,0,0,0,167,170,1,0,0,0,168,166,1,0,
-  	0,0,168,169,1,0,0,0,169,31,1,0,0,0,170,168,1,0,0,0,171,172,7,1,0,0,172,
-  	33,1,0,0,0,173,174,7,2,0,0,174,35,1,0,0,0,175,176,5,9,0,0,176,187,3,36,
-  	18,0,177,178,5,21,0,0,178,187,3,36,18,0,179,187,3,38,19,0,180,181,5,30,
-  	0,0,181,183,5,1,0,0,182,184,3,40,20,0,183,182,1,0,0,0,183,184,1,0,0,0,
-  	184,185,1,0,0,0,185,187,5,2,0,0,186,175,1,0,0,0,186,177,1,0,0,0,186,179,
-  	1,0,0,0,186,180,1,0,0,0,187,37,1,0,0,0,188,189,5,1,0,0,189,190,3,18,9,
-  	0,190,191,5,2,0,0,191,195,1,0,0,0,192,195,5,31,0,0,193,195,3,42,21,0,
-  	194,188,1,0,0,0,194,192,1,0,0,0,194,193,1,0,0,0,195,39,1,0,0,0,196,201,
-  	3,18,9,0,197,198,5,7,0,0,198,200,3,18,9,0,199,197,1,0,0,0,200,203,1,0,
-  	0,0,201,199,1,0,0,0,201,202,1,0,0,0,202,41,1,0,0,0,203,201,1,0,0,0,204,
-  	205,5,30,0,0,205,43,1,0,0,0,18,46,48,61,68,72,80,105,119,122,131,139,
-  	148,159,168,183,186,194,201
+  	21,2,22,7,22,2,23,7,23,2,24,7,24,1,0,1,0,5,0,53,8,0,10,0,12,0,56,9,0,
+  	1,0,1,0,1,1,1,1,1,1,1,1,3,1,64,8,1,1,1,1,1,1,1,1,2,1,2,1,3,1,3,1,3,5,
+  	3,74,8,3,10,3,12,3,77,9,3,1,4,1,4,1,4,1,5,1,5,3,5,84,8,5,1,5,1,5,1,6,
+  	4,6,89,8,6,11,6,12,6,90,1,7,1,7,3,7,95,8,7,1,8,1,8,1,8,1,8,5,8,101,8,
+  	8,10,8,12,8,104,9,8,1,8,1,8,1,9,1,9,1,10,1,10,1,11,1,11,3,11,114,8,11,
+  	1,11,1,11,1,11,1,11,1,11,1,11,1,11,1,11,1,11,1,11,1,11,1,11,1,11,3,11,
+  	129,8,11,1,11,1,11,1,11,1,11,1,11,1,11,1,11,1,11,1,11,1,11,1,11,1,11,
+  	3,11,143,8,11,1,11,3,11,146,8,11,1,12,1,12,1,13,1,13,1,13,5,13,153,8,
+  	13,10,13,12,13,156,9,13,1,14,1,14,1,14,5,14,161,8,14,10,14,12,14,164,
+  	9,14,1,15,1,15,1,15,1,15,5,15,170,8,15,10,15,12,15,173,9,15,1,16,1,16,
+  	1,17,1,17,1,17,1,17,5,17,181,8,17,10,17,12,17,184,9,17,1,18,1,18,1,18,
+  	1,18,5,18,190,8,18,10,18,12,18,193,9,18,1,19,1,19,1,20,1,20,1,21,1,21,
+  	1,21,1,21,1,21,1,21,1,21,1,21,3,21,207,8,21,1,21,3,21,210,8,21,1,22,1,
+  	22,1,22,1,22,1,22,1,22,3,22,218,8,22,1,23,1,23,1,23,5,23,223,8,23,10,
+  	23,12,23,226,9,23,1,24,1,24,1,24,0,0,25,0,2,4,6,8,10,12,14,16,18,20,22,
+  	24,26,28,30,32,34,36,38,40,42,44,46,48,0,4,1,0,28,29,1,0,13,18,1,0,10,
+  	12,1,0,8,9,234,0,54,1,0,0,0,2,59,1,0,0,0,4,68,1,0,0,0,6,70,1,0,0,0,8,
+  	78,1,0,0,0,10,81,1,0,0,0,12,88,1,0,0,0,14,94,1,0,0,0,16,96,1,0,0,0,18,
+  	107,1,0,0,0,20,109,1,0,0,0,22,145,1,0,0,0,24,147,1,0,0,0,26,149,1,0,0,
+  	0,28,157,1,0,0,0,30,165,1,0,0,0,32,174,1,0,0,0,34,176,1,0,0,0,36,185,
+  	1,0,0,0,38,194,1,0,0,0,40,196,1,0,0,0,42,209,1,0,0,0,44,217,1,0,0,0,46,
+  	219,1,0,0,0,48,227,1,0,0,0,50,53,3,2,1,0,51,53,3,16,8,0,52,50,1,0,0,0,
+  	52,51,1,0,0,0,53,56,1,0,0,0,54,52,1,0,0,0,54,55,1,0,0,0,55,57,1,0,0,0,
+  	56,54,1,0,0,0,57,58,5,0,0,1,58,1,1,0,0,0,59,60,3,4,2,0,60,61,5,30,0,0,
+  	61,63,5,1,0,0,62,64,3,6,3,0,63,62,1,0,0,0,63,64,1,0,0,0,64,65,1,0,0,0,
+  	65,66,5,2,0,0,66,67,3,10,5,0,67,3,1,0,0,0,68,69,7,0,0,0,69,5,1,0,0,0,
+  	70,75,3,8,4,0,71,72,5,7,0,0,72,74,3,8,4,0,73,71,1,0,0,0,74,77,1,0,0,0,
+  	75,73,1,0,0,0,75,76,1,0,0,0,76,7,1,0,0,0,77,75,1,0,0,0,78,79,3,18,9,0,
+  	79,80,5,30,0,0,80,9,1,0,0,0,81,83,5,4,0,0,82,84,3,12,6,0,83,82,1,0,0,
+  	0,83,84,1,0,0,0,84,85,1,0,0,0,85,86,5,5,0,0,86,11,1,0,0,0,87,89,3,14,
+  	7,0,88,87,1,0,0,0,89,90,1,0,0,0,90,88,1,0,0,0,90,91,1,0,0,0,91,13,1,0,
+  	0,0,92,95,3,22,11,0,93,95,3,16,8,0,94,92,1,0,0,0,94,93,1,0,0,0,95,15,
+  	1,0,0,0,96,97,3,18,9,0,97,102,3,20,10,0,98,99,5,7,0,0,99,101,3,20,10,
+  	0,100,98,1,0,0,0,101,104,1,0,0,0,102,100,1,0,0,0,102,103,1,0,0,0,103,
+  	105,1,0,0,0,104,102,1,0,0,0,105,106,5,3,0,0,106,17,1,0,0,0,107,108,5,
+  	28,0,0,108,19,1,0,0,0,109,110,5,30,0,0,110,21,1,0,0,0,111,113,5,22,0,
+  	0,112,114,3,24,12,0,113,112,1,0,0,0,113,114,1,0,0,0,114,115,1,0,0,0,115,
+  	146,5,3,0,0,116,117,3,48,24,0,117,118,5,6,0,0,118,119,3,24,12,0,119,120,
+  	5,3,0,0,120,146,1,0,0,0,121,122,5,23,0,0,122,123,5,1,0,0,123,124,3,24,
+  	12,0,124,125,5,2,0,0,125,128,3,22,11,0,126,127,5,24,0,0,127,129,3,22,
+  	11,0,128,126,1,0,0,0,128,129,1,0,0,0,129,146,1,0,0,0,130,131,5,25,0,0,
+  	131,132,5,1,0,0,132,133,3,24,12,0,133,134,5,2,0,0,134,135,3,22,11,0,135,
+  	146,1,0,0,0,136,137,5,26,0,0,137,146,5,3,0,0,138,139,5,27,0,0,139,146,
+  	5,3,0,0,140,146,3,10,5,0,141,143,3,24,12,0,142,141,1,0,0,0,142,143,1,
+  	0,0,0,143,144,1,0,0,0,144,146,5,3,0,0,145,111,1,0,0,0,145,116,1,0,0,0,
+  	145,121,1,0,0,0,145,130,1,0,0,0,145,136,1,0,0,0,145,138,1,0,0,0,145,140,
+  	1,0,0,0,145,142,1,0,0,0,146,23,1,0,0,0,147,148,3,26,13,0,148,25,1,0,0,
+  	0,149,154,3,28,14,0,150,151,5,20,0,0,151,153,3,28,14,0,152,150,1,0,0,
+  	0,153,156,1,0,0,0,154,152,1,0,0,0,154,155,1,0,0,0,155,27,1,0,0,0,156,
+  	154,1,0,0,0,157,162,3,30,15,0,158,159,5,19,0,0,159,161,3,30,15,0,160,
+  	158,1,0,0,0,161,164,1,0,0,0,162,160,1,0,0,0,162,163,1,0,0,0,163,29,1,
+  	0,0,0,164,162,1,0,0,0,165,171,3,34,17,0,166,167,3,32,16,0,167,168,3,34,
+  	17,0,168,170,1,0,0,0,169,166,1,0,0,0,170,173,1,0,0,0,171,169,1,0,0,0,
+  	171,172,1,0,0,0,172,31,1,0,0,0,173,171,1,0,0,0,174,175,7,1,0,0,175,33,
+  	1,0,0,0,176,182,3,36,18,0,177,178,3,40,20,0,178,179,3,36,18,0,179,181,
+  	1,0,0,0,180,177,1,0,0,0,181,184,1,0,0,0,182,180,1,0,0,0,182,183,1,0,0,
+  	0,183,35,1,0,0,0,184,182,1,0,0,0,185,191,3,42,21,0,186,187,3,38,19,0,
+  	187,188,3,42,21,0,188,190,1,0,0,0,189,186,1,0,0,0,190,193,1,0,0,0,191,
+  	189,1,0,0,0,191,192,1,0,0,0,192,37,1,0,0,0,193,191,1,0,0,0,194,195,7,
+  	2,0,0,195,39,1,0,0,0,196,197,7,3,0,0,197,41,1,0,0,0,198,199,5,9,0,0,199,
+  	210,3,42,21,0,200,201,5,21,0,0,201,210,3,42,21,0,202,210,3,44,22,0,203,
+  	204,5,30,0,0,204,206,5,1,0,0,205,207,3,46,23,0,206,205,1,0,0,0,206,207,
+  	1,0,0,0,207,208,1,0,0,0,208,210,5,2,0,0,209,198,1,0,0,0,209,200,1,0,0,
+  	0,209,202,1,0,0,0,209,203,1,0,0,0,210,43,1,0,0,0,211,212,5,1,0,0,212,
+  	213,3,24,12,0,213,214,5,2,0,0,214,218,1,0,0,0,215,218,5,31,0,0,216,218,
+  	3,48,24,0,217,211,1,0,0,0,217,215,1,0,0,0,217,216,1,0,0,0,218,45,1,0,
+  	0,0,219,224,3,24,12,0,220,221,5,7,0,0,221,223,3,24,12,0,222,220,1,0,0,
+  	0,223,226,1,0,0,0,224,222,1,0,0,0,224,225,1,0,0,0,225,47,1,0,0,0,226,
+  	224,1,0,0,0,227,228,5,30,0,0,228,49,1,0,0,0,21,52,54,63,75,83,90,94,102,
+  	113,128,142,145,154,162,171,182,191,206,209,217,224
   };
   staticData->serializedATN = antlr4::atn::SerializedATNView(serializedATNSegment, sizeof(serializedATNSegment) / sizeof(serializedATNSegment[0]));
 
@@ -229,21 +238,23 @@ MiniCParser::CompileUnitContext* MiniCParser::compileUnit() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(48);
+    setState(54);
     _errHandler->sync(this);
     _la = _input->LA(1);
-    while (_la == MiniCParser::T_INT) {
-      setState(46);
+    while (_la == MiniCParser::T_INT
+
+    || _la == MiniCParser::T_VOID) {
+      setState(52);
       _errHandler->sync(this);
       switch (getInterpreter<atn::ParserATNSimulator>()->adaptivePredict(_input, 0, _ctx)) {
       case 1: {
-        setState(44);
+        setState(50);
         funcDef();
         break;
       }
 
       case 2: {
-        setState(45);
+        setState(51);
         varDecl();
         break;
       }
@@ -251,11 +262,11 @@ MiniCParser::CompileUnitContext* MiniCParser::compileUnit() {
       default:
         break;
       }
-      setState(50);
+      setState(56);
       _errHandler->sync(this);
       _la = _input->LA(1);
     }
-    setState(51);
+    setState(57);
     match(MiniCParser::EOF);
    
   }
@@ -274,8 +285,8 @@ MiniCParser::FuncDefContext::FuncDefContext(ParserRuleContext *parent, size_t in
   : ParserRuleContext(parent, invokingState) {
 }
 
-tree::TerminalNode* MiniCParser::FuncDefContext::T_INT() {
-  return getToken(MiniCParser::T_INT, 0);
+MiniCParser::FuncTypeContext* MiniCParser::FuncDefContext::funcType() {
+  return getRuleContext<MiniCParser::FuncTypeContext>(0);
 }
 
 tree::TerminalNode* MiniCParser::FuncDefContext::T_ID() {
@@ -294,6 +305,10 @@ MiniCParser::BlockContext* MiniCParser::FuncDefContext::block() {
   return getRuleContext<MiniCParser::BlockContext>(0);
 }
 
+MiniCParser::FormalParamListContext* MiniCParser::FuncDefContext::formalParamList() {
+  return getRuleContext<MiniCParser::FormalParamListContext>(0);
+}
+
 
 size_t MiniCParser::FuncDefContext::getRuleIndex() const {
   return MiniCParser::RuleFuncDef;
@@ -310,6 +325,7 @@ std::any MiniCParser::FuncDefContext::accept(tree::ParseTreeVisitor *visitor) {
 MiniCParser::FuncDefContext* MiniCParser::funcDef() {
   FuncDefContext *_localctx = _tracker.createInstance<FuncDefContext>(_ctx, getState());
   enterRule(_localctx, 2, MiniCParser::RuleFuncDef);
+  size_t _la = 0;
 
 #if __cplusplus > 201703L
   auto onExit = finally([=, this] {
@@ -320,16 +336,216 @@ MiniCParser::FuncDefContext* MiniCParser::funcDef() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(53);
-    match(MiniCParser::T_INT);
-    setState(54);
+    setState(59);
+    funcType();
+    setState(60);
     match(MiniCParser::T_ID);
-    setState(55);
+    setState(61);
     match(MiniCParser::T_L_PAREN);
-    setState(56);
+    setState(63);
+    _errHandler->sync(this);
+
+    _la = _input->LA(1);
+    if (_la == MiniCParser::T_INT) {
+      setState(62);
+      formalParamList();
+    }
+    setState(65);
     match(MiniCParser::T_R_PAREN);
-    setState(57);
+    setState(66);
     block();
+   
+  }
+  catch (RecognitionException &e) {
+    _errHandler->reportError(this, e);
+    _localctx->exception = std::current_exception();
+    _errHandler->recover(this, _localctx->exception);
+  }
+
+  return _localctx;
+}
+
+//----------------- FuncTypeContext ------------------------------------------------------------------
+
+MiniCParser::FuncTypeContext::FuncTypeContext(ParserRuleContext *parent, size_t invokingState)
+  : ParserRuleContext(parent, invokingState) {
+}
+
+tree::TerminalNode* MiniCParser::FuncTypeContext::T_INT() {
+  return getToken(MiniCParser::T_INT, 0);
+}
+
+tree::TerminalNode* MiniCParser::FuncTypeContext::T_VOID() {
+  return getToken(MiniCParser::T_VOID, 0);
+}
+
+
+size_t MiniCParser::FuncTypeContext::getRuleIndex() const {
+  return MiniCParser::RuleFuncType;
+}
+
+
+std::any MiniCParser::FuncTypeContext::accept(tree::ParseTreeVisitor *visitor) {
+  if (auto parserVisitor = dynamic_cast<MiniCVisitor*>(visitor))
+    return parserVisitor->visitFuncType(this);
+  else
+    return visitor->visitChildren(this);
+}
+
+MiniCParser::FuncTypeContext* MiniCParser::funcType() {
+  FuncTypeContext *_localctx = _tracker.createInstance<FuncTypeContext>(_ctx, getState());
+  enterRule(_localctx, 4, MiniCParser::RuleFuncType);
+  size_t _la = 0;
+
+#if __cplusplus > 201703L
+  auto onExit = finally([=, this] {
+#else
+  auto onExit = finally([=] {
+#endif
+    exitRule();
+  });
+  try {
+    enterOuterAlt(_localctx, 1);
+    setState(68);
+    _la = _input->LA(1);
+    if (!(_la == MiniCParser::T_INT
+
+    || _la == MiniCParser::T_VOID)) {
+    _errHandler->recoverInline(this);
+    }
+    else {
+      _errHandler->reportMatch(this);
+      consume();
+    }
+   
+  }
+  catch (RecognitionException &e) {
+    _errHandler->reportError(this, e);
+    _localctx->exception = std::current_exception();
+    _errHandler->recover(this, _localctx->exception);
+  }
+
+  return _localctx;
+}
+
+//----------------- FormalParamListContext ------------------------------------------------------------------
+
+MiniCParser::FormalParamListContext::FormalParamListContext(ParserRuleContext *parent, size_t invokingState)
+  : ParserRuleContext(parent, invokingState) {
+}
+
+std::vector<MiniCParser::FormalParamContext *> MiniCParser::FormalParamListContext::formalParam() {
+  return getRuleContexts<MiniCParser::FormalParamContext>();
+}
+
+MiniCParser::FormalParamContext* MiniCParser::FormalParamListContext::formalParam(size_t i) {
+  return getRuleContext<MiniCParser::FormalParamContext>(i);
+}
+
+std::vector<tree::TerminalNode *> MiniCParser::FormalParamListContext::T_COMMA() {
+  return getTokens(MiniCParser::T_COMMA);
+}
+
+tree::TerminalNode* MiniCParser::FormalParamListContext::T_COMMA(size_t i) {
+  return getToken(MiniCParser::T_COMMA, i);
+}
+
+
+size_t MiniCParser::FormalParamListContext::getRuleIndex() const {
+  return MiniCParser::RuleFormalParamList;
+}
+
+
+std::any MiniCParser::FormalParamListContext::accept(tree::ParseTreeVisitor *visitor) {
+  if (auto parserVisitor = dynamic_cast<MiniCVisitor*>(visitor))
+    return parserVisitor->visitFormalParamList(this);
+  else
+    return visitor->visitChildren(this);
+}
+
+MiniCParser::FormalParamListContext* MiniCParser::formalParamList() {
+  FormalParamListContext *_localctx = _tracker.createInstance<FormalParamListContext>(_ctx, getState());
+  enterRule(_localctx, 6, MiniCParser::RuleFormalParamList);
+  size_t _la = 0;
+
+#if __cplusplus > 201703L
+  auto onExit = finally([=, this] {
+#else
+  auto onExit = finally([=] {
+#endif
+    exitRule();
+  });
+  try {
+    enterOuterAlt(_localctx, 1);
+    setState(70);
+    formalParam();
+    setState(75);
+    _errHandler->sync(this);
+    _la = _input->LA(1);
+    while (_la == MiniCParser::T_COMMA) {
+      setState(71);
+      match(MiniCParser::T_COMMA);
+      setState(72);
+      formalParam();
+      setState(77);
+      _errHandler->sync(this);
+      _la = _input->LA(1);
+    }
+   
+  }
+  catch (RecognitionException &e) {
+    _errHandler->reportError(this, e);
+    _localctx->exception = std::current_exception();
+    _errHandler->recover(this, _localctx->exception);
+  }
+
+  return _localctx;
+}
+
+//----------------- FormalParamContext ------------------------------------------------------------------
+
+MiniCParser::FormalParamContext::FormalParamContext(ParserRuleContext *parent, size_t invokingState)
+  : ParserRuleContext(parent, invokingState) {
+}
+
+MiniCParser::BasicTypeContext* MiniCParser::FormalParamContext::basicType() {
+  return getRuleContext<MiniCParser::BasicTypeContext>(0);
+}
+
+tree::TerminalNode* MiniCParser::FormalParamContext::T_ID() {
+  return getToken(MiniCParser::T_ID, 0);
+}
+
+
+size_t MiniCParser::FormalParamContext::getRuleIndex() const {
+  return MiniCParser::RuleFormalParam;
+}
+
+
+std::any MiniCParser::FormalParamContext::accept(tree::ParseTreeVisitor *visitor) {
+  if (auto parserVisitor = dynamic_cast<MiniCVisitor*>(visitor))
+    return parserVisitor->visitFormalParam(this);
+  else
+    return visitor->visitChildren(this);
+}
+
+MiniCParser::FormalParamContext* MiniCParser::formalParam() {
+  FormalParamContext *_localctx = _tracker.createInstance<FormalParamContext>(_ctx, getState());
+  enterRule(_localctx, 8, MiniCParser::RuleFormalParam);
+
+#if __cplusplus > 201703L
+  auto onExit = finally([=, this] {
+#else
+  auto onExit = finally([=] {
+#endif
+    exitRule();
+  });
+  try {
+    enterOuterAlt(_localctx, 1);
+    setState(78);
+    basicType();
+    setState(79);
+    match(MiniCParser::T_ID);
    
   }
   catch (RecognitionException &e) {
@@ -374,7 +590,7 @@ std::any MiniCParser::BlockContext::accept(tree::ParseTreeVisitor *visitor) {
 
 MiniCParser::BlockContext* MiniCParser::block() {
   BlockContext *_localctx = _tracker.createInstance<BlockContext>(_ctx, getState());
-  enterRule(_localctx, 4, MiniCParser::RuleBlock);
+  enterRule(_localctx, 10, MiniCParser::RuleBlock);
   size_t _la = 0;
 
 #if __cplusplus > 201703L
@@ -386,18 +602,18 @@ MiniCParser::BlockContext* MiniCParser::block() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(59);
+    setState(81);
     match(MiniCParser::T_L_BRACE);
-    setState(61);
+    setState(83);
     _errHandler->sync(this);
 
     _la = _input->LA(1);
     if ((((_la & ~ 0x3fULL) == 0) &&
       ((1ULL << _la) & 3739222554) != 0)) {
-      setState(60);
+      setState(82);
       blockItemList();
     }
-    setState(63);
+    setState(85);
     match(MiniCParser::T_R_BRACE);
    
   }
@@ -439,7 +655,7 @@ std::any MiniCParser::BlockItemListContext::accept(tree::ParseTreeVisitor *visit
 
 MiniCParser::BlockItemListContext* MiniCParser::blockItemList() {
   BlockItemListContext *_localctx = _tracker.createInstance<BlockItemListContext>(_ctx, getState());
-  enterRule(_localctx, 6, MiniCParser::RuleBlockItemList);
+  enterRule(_localctx, 12, MiniCParser::RuleBlockItemList);
   size_t _la = 0;
 
 #if __cplusplus > 201703L
@@ -451,13 +667,13 @@ MiniCParser::BlockItemListContext* MiniCParser::blockItemList() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(66); 
+    setState(88); 
     _errHandler->sync(this);
     _la = _input->LA(1);
     do {
-      setState(65);
+      setState(87);
       blockItem();
-      setState(68); 
+      setState(90); 
       _errHandler->sync(this);
       _la = _input->LA(1);
     } while ((((_la & ~ 0x3fULL) == 0) &&
@@ -502,7 +718,7 @@ std::any MiniCParser::BlockItemContext::accept(tree::ParseTreeVisitor *visitor) 
 
 MiniCParser::BlockItemContext* MiniCParser::blockItem() {
   BlockItemContext *_localctx = _tracker.createInstance<BlockItemContext>(_ctx, getState());
-  enterRule(_localctx, 8, MiniCParser::RuleBlockItem);
+  enterRule(_localctx, 14, MiniCParser::RuleBlockItem);
 
 #if __cplusplus > 201703L
   auto onExit = finally([=, this] {
@@ -512,7 +728,7 @@ MiniCParser::BlockItemContext* MiniCParser::blockItem() {
     exitRule();
   });
   try {
-    setState(72);
+    setState(94);
     _errHandler->sync(this);
     switch (_input->LA(1)) {
       case MiniCParser::T_L_PAREN:
@@ -528,14 +744,14 @@ MiniCParser::BlockItemContext* MiniCParser::blockItem() {
       case MiniCParser::T_ID:
       case MiniCParser::T_DIGIT: {
         enterOuterAlt(_localctx, 1);
-        setState(70);
+        setState(92);
         statement();
         break;
       }
 
       case MiniCParser::T_INT: {
         enterOuterAlt(_localctx, 2);
-        setState(71);
+        setState(93);
         varDecl();
         break;
       }
@@ -599,7 +815,7 @@ std::any MiniCParser::VarDeclContext::accept(tree::ParseTreeVisitor *visitor) {
 
 MiniCParser::VarDeclContext* MiniCParser::varDecl() {
   VarDeclContext *_localctx = _tracker.createInstance<VarDeclContext>(_ctx, getState());
-  enterRule(_localctx, 10, MiniCParser::RuleVarDecl);
+  enterRule(_localctx, 16, MiniCParser::RuleVarDecl);
   size_t _la = 0;
 
 #if __cplusplus > 201703L
@@ -611,23 +827,23 @@ MiniCParser::VarDeclContext* MiniCParser::varDecl() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(74);
+    setState(96);
     basicType();
-    setState(75);
+    setState(97);
     varDef();
-    setState(80);
+    setState(102);
     _errHandler->sync(this);
     _la = _input->LA(1);
     while (_la == MiniCParser::T_COMMA) {
-      setState(76);
+      setState(98);
       match(MiniCParser::T_COMMA);
-      setState(77);
+      setState(99);
       varDef();
-      setState(82);
+      setState(104);
       _errHandler->sync(this);
       _la = _input->LA(1);
     }
-    setState(83);
+    setState(105);
     match(MiniCParser::T_SEMICOLON);
    
   }
@@ -665,7 +881,7 @@ std::any MiniCParser::BasicTypeContext::accept(tree::ParseTreeVisitor *visitor) 
 
 MiniCParser::BasicTypeContext* MiniCParser::basicType() {
   BasicTypeContext *_localctx = _tracker.createInstance<BasicTypeContext>(_ctx, getState());
-  enterRule(_localctx, 12, MiniCParser::RuleBasicType);
+  enterRule(_localctx, 18, MiniCParser::RuleBasicType);
 
 #if __cplusplus > 201703L
   auto onExit = finally([=, this] {
@@ -676,7 +892,7 @@ MiniCParser::BasicTypeContext* MiniCParser::basicType() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(85);
+    setState(107);
     match(MiniCParser::T_INT);
    
   }
@@ -714,7 +930,7 @@ std::any MiniCParser::VarDefContext::accept(tree::ParseTreeVisitor *visitor) {
 
 MiniCParser::VarDefContext* MiniCParser::varDef() {
   VarDefContext *_localctx = _tracker.createInstance<VarDefContext>(_ctx, getState());
-  enterRule(_localctx, 14, MiniCParser::RuleVarDef);
+  enterRule(_localctx, 20, MiniCParser::RuleVarDef);
 
 #if __cplusplus > 201703L
   auto onExit = finally([=, this] {
@@ -725,7 +941,7 @@ MiniCParser::VarDefContext* MiniCParser::varDef() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(87);
+    setState(109);
     match(MiniCParser::T_ID);
    
   }
@@ -889,12 +1105,12 @@ tree::TerminalNode* MiniCParser::ReturnStatementContext::T_RETURN() {
   return getToken(MiniCParser::T_RETURN, 0);
 }
 
-MiniCParser::ExprContext* MiniCParser::ReturnStatementContext::expr() {
-  return getRuleContext<MiniCParser::ExprContext>(0);
-}
-
 tree::TerminalNode* MiniCParser::ReturnStatementContext::T_SEMICOLON() {
   return getToken(MiniCParser::T_SEMICOLON, 0);
+}
+
+MiniCParser::ExprContext* MiniCParser::ReturnStatementContext::expr() {
+  return getRuleContext<MiniCParser::ExprContext>(0);
 }
 
 MiniCParser::ReturnStatementContext::ReturnStatementContext(StatementContext *ctx) { copyFrom(ctx); }
@@ -947,7 +1163,7 @@ std::any MiniCParser::IfStatementContext::accept(tree::ParseTreeVisitor *visitor
 }
 MiniCParser::StatementContext* MiniCParser::statement() {
   StatementContext *_localctx = _tracker.createInstance<StatementContext>(_ctx, getState());
-  enterRule(_localctx, 16, MiniCParser::RuleStatement);
+  enterRule(_localctx, 22, MiniCParser::RuleStatement);
   size_t _la = 0;
 
 #if __cplusplus > 201703L
@@ -958,17 +1174,24 @@ MiniCParser::StatementContext* MiniCParser::statement() {
     exitRule();
   });
   try {
-    setState(122);
+    setState(145);
     _errHandler->sync(this);
-    switch (getInterpreter<atn::ParserATNSimulator>()->adaptivePredict(_input, 8, _ctx)) {
+    switch (getInterpreter<atn::ParserATNSimulator>()->adaptivePredict(_input, 11, _ctx)) {
     case 1: {
       _localctx = _tracker.createInstance<MiniCParser::ReturnStatementContext>(_localctx);
       enterOuterAlt(_localctx, 1);
-      setState(89);
+      setState(111);
       match(MiniCParser::T_RETURN);
-      setState(90);
-      expr();
-      setState(91);
+      setState(113);
+      _errHandler->sync(this);
+
+      _la = _input->LA(1);
+      if ((((_la & ~ 0x3fULL) == 0) &&
+        ((1ULL << _la) & 3223323138) != 0)) {
+        setState(112);
+        expr();
+      }
+      setState(115);
       match(MiniCParser::T_SEMICOLON);
       break;
     }
@@ -976,13 +1199,13 @@ MiniCParser::StatementContext* MiniCParser::statement() {
     case 2: {
       _localctx = _tracker.createInstance<MiniCParser::AssignStatementContext>(_localctx);
       enterOuterAlt(_localctx, 2);
-      setState(93);
+      setState(116);
       lVal();
-      setState(94);
+      setState(117);
       match(MiniCParser::T_ASSIGN);
-      setState(95);
+      setState(118);
       expr();
-      setState(96);
+      setState(119);
       match(MiniCParser::T_SEMICOLON);
       break;
     }
@@ -990,24 +1213,24 @@ MiniCParser::StatementContext* MiniCParser::statement() {
     case 3: {
       _localctx = _tracker.createInstance<MiniCParser::IfStatementContext>(_localctx);
       enterOuterAlt(_localctx, 3);
-      setState(98);
+      setState(121);
       match(MiniCParser::T_IF);
-      setState(99);
+      setState(122);
       match(MiniCParser::T_L_PAREN);
-      setState(100);
+      setState(123);
       expr();
-      setState(101);
+      setState(124);
       match(MiniCParser::T_R_PAREN);
-      setState(102);
+      setState(125);
       statement();
-      setState(105);
+      setState(128);
       _errHandler->sync(this);
 
-      switch (getInterpreter<atn::ParserATNSimulator>()->adaptivePredict(_input, 6, _ctx)) {
+      switch (getInterpreter<atn::ParserATNSimulator>()->adaptivePredict(_input, 9, _ctx)) {
       case 1: {
-        setState(103);
+        setState(126);
         match(MiniCParser::T_ELSE);
-        setState(104);
+        setState(127);
         statement();
         break;
       }
@@ -1021,15 +1244,15 @@ MiniCParser::StatementContext* MiniCParser::statement() {
     case 4: {
       _localctx = _tracker.createInstance<MiniCParser::WhileStatementContext>(_localctx);
       enterOuterAlt(_localctx, 4);
-      setState(107);
+      setState(130);
       match(MiniCParser::T_WHILE);
-      setState(108);
+      setState(131);
       match(MiniCParser::T_L_PAREN);
-      setState(109);
+      setState(132);
       expr();
-      setState(110);
+      setState(133);
       match(MiniCParser::T_R_PAREN);
-      setState(111);
+      setState(134);
       statement();
       break;
     }
@@ -1037,9 +1260,9 @@ MiniCParser::StatementContext* MiniCParser::statement() {
     case 5: {
       _localctx = _tracker.createInstance<MiniCParser::BreakStatementContext>(_localctx);
       enterOuterAlt(_localctx, 5);
-      setState(113);
+      setState(136);
       match(MiniCParser::T_BREAK);
-      setState(114);
+      setState(137);
       match(MiniCParser::T_SEMICOLON);
       break;
     }
@@ -1047,9 +1270,9 @@ MiniCParser::StatementContext* MiniCParser::statement() {
     case 6: {
       _localctx = _tracker.createInstance<MiniCParser::ContinueStatementContext>(_localctx);
       enterOuterAlt(_localctx, 6);
-      setState(115);
+      setState(138);
       match(MiniCParser::T_CONTINUE);
-      setState(116);
+      setState(139);
       match(MiniCParser::T_SEMICOLON);
       break;
     }
@@ -1057,7 +1280,7 @@ MiniCParser::StatementContext* MiniCParser::statement() {
     case 7: {
       _localctx = _tracker.createInstance<MiniCParser::BlockStatementContext>(_localctx);
       enterOuterAlt(_localctx, 7);
-      setState(117);
+      setState(140);
       block();
       break;
     }
@@ -1065,16 +1288,16 @@ MiniCParser::StatementContext* MiniCParser::statement() {
     case 8: {
       _localctx = _tracker.createInstance<MiniCParser::ExpressionStatementContext>(_localctx);
       enterOuterAlt(_localctx, 8);
-      setState(119);
+      setState(142);
       _errHandler->sync(this);
 
       _la = _input->LA(1);
       if ((((_la & ~ 0x3fULL) == 0) &&
         ((1ULL << _la) & 3223323138) != 0)) {
-        setState(118);
+        setState(141);
         expr();
       }
-      setState(121);
+      setState(144);
       match(MiniCParser::T_SEMICOLON);
       break;
     }
@@ -1118,7 +1341,7 @@ std::any MiniCParser::ExprContext::accept(tree::ParseTreeVisitor *visitor) {
 
 MiniCParser::ExprContext* MiniCParser::expr() {
   ExprContext *_localctx = _tracker.createInstance<ExprContext>(_ctx, getState());
-  enterRule(_localctx, 18, MiniCParser::RuleExpr);
+  enterRule(_localctx, 24, MiniCParser::RuleExpr);
 
 #if __cplusplus > 201703L
   auto onExit = finally([=, this] {
@@ -1129,7 +1352,7 @@ MiniCParser::ExprContext* MiniCParser::expr() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(124);
+    setState(147);
     logicalOrExp();
    
   }
@@ -1179,7 +1402,7 @@ std::any MiniCParser::LogicalOrExpContext::accept(tree::ParseTreeVisitor *visito
 
 MiniCParser::LogicalOrExpContext* MiniCParser::logicalOrExp() {
   LogicalOrExpContext *_localctx = _tracker.createInstance<LogicalOrExpContext>(_ctx, getState());
-  enterRule(_localctx, 20, MiniCParser::RuleLogicalOrExp);
+  enterRule(_localctx, 26, MiniCParser::RuleLogicalOrExp);
   size_t _la = 0;
 
 #if __cplusplus > 201703L
@@ -1191,17 +1414,17 @@ MiniCParser::LogicalOrExpContext* MiniCParser::logicalOrExp() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(126);
+    setState(149);
     logicalAndExp();
-    setState(131);
+    setState(154);
     _errHandler->sync(this);
     _la = _input->LA(1);
     while (_la == MiniCParser::T_OR) {
-      setState(127);
+      setState(150);
       match(MiniCParser::T_OR);
-      setState(128);
+      setState(151);
       logicalAndExp();
-      setState(133);
+      setState(156);
       _errHandler->sync(this);
       _la = _input->LA(1);
     }
@@ -1253,7 +1476,7 @@ std::any MiniCParser::LogicalAndExpContext::accept(tree::ParseTreeVisitor *visit
 
 MiniCParser::LogicalAndExpContext* MiniCParser::logicalAndExp() {
   LogicalAndExpContext *_localctx = _tracker.createInstance<LogicalAndExpContext>(_ctx, getState());
-  enterRule(_localctx, 22, MiniCParser::RuleLogicalAndExp);
+  enterRule(_localctx, 28, MiniCParser::RuleLogicalAndExp);
   size_t _la = 0;
 
 #if __cplusplus > 201703L
@@ -1265,17 +1488,17 @@ MiniCParser::LogicalAndExpContext* MiniCParser::logicalAndExp() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(134);
+    setState(157);
     relationalExp();
-    setState(139);
+    setState(162);
     _errHandler->sync(this);
     _la = _input->LA(1);
     while (_la == MiniCParser::T_AND) {
-      setState(135);
+      setState(158);
       match(MiniCParser::T_AND);
-      setState(136);
+      setState(159);
       relationalExp();
-      setState(141);
+      setState(164);
       _errHandler->sync(this);
       _la = _input->LA(1);
     }
@@ -1327,7 +1550,7 @@ std::any MiniCParser::RelationalExpContext::accept(tree::ParseTreeVisitor *visit
 
 MiniCParser::RelationalExpContext* MiniCParser::relationalExp() {
   RelationalExpContext *_localctx = _tracker.createInstance<RelationalExpContext>(_ctx, getState());
-  enterRule(_localctx, 24, MiniCParser::RuleRelationalExp);
+  enterRule(_localctx, 30, MiniCParser::RuleRelationalExp);
   size_t _la = 0;
 
 #if __cplusplus > 201703L
@@ -1339,18 +1562,18 @@ MiniCParser::RelationalExpContext* MiniCParser::relationalExp() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(142);
+    setState(165);
     addExp();
-    setState(148);
+    setState(171);
     _errHandler->sync(this);
     _la = _input->LA(1);
     while ((((_la & ~ 0x3fULL) == 0) &&
       ((1ULL << _la) & 516096) != 0)) {
-      setState(143);
+      setState(166);
       relOp();
-      setState(144);
+      setState(167);
       addExp();
-      setState(150);
+      setState(173);
       _errHandler->sync(this);
       _la = _input->LA(1);
     }
@@ -1410,7 +1633,7 @@ std::any MiniCParser::RelOpContext::accept(tree::ParseTreeVisitor *visitor) {
 
 MiniCParser::RelOpContext* MiniCParser::relOp() {
   RelOpContext *_localctx = _tracker.createInstance<RelOpContext>(_ctx, getState());
-  enterRule(_localctx, 26, MiniCParser::RuleRelOp);
+  enterRule(_localctx, 32, MiniCParser::RuleRelOp);
   size_t _la = 0;
 
 #if __cplusplus > 201703L
@@ -1422,7 +1645,7 @@ MiniCParser::RelOpContext* MiniCParser::relOp() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(151);
+    setState(174);
     _la = _input->LA(1);
     if (!((((_la & ~ 0x3fULL) == 0) &&
       ((1ULL << _la) & 516096) != 0))) {
@@ -1480,7 +1703,7 @@ std::any MiniCParser::AddExpContext::accept(tree::ParseTreeVisitor *visitor) {
 
 MiniCParser::AddExpContext* MiniCParser::addExp() {
   AddExpContext *_localctx = _tracker.createInstance<AddExpContext>(_ctx, getState());
-  enterRule(_localctx, 28, MiniCParser::RuleAddExp);
+  enterRule(_localctx, 34, MiniCParser::RuleAddExp);
   size_t _la = 0;
 
 #if __cplusplus > 201703L
@@ -1492,19 +1715,19 @@ MiniCParser::AddExpContext* MiniCParser::addExp() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(153);
+    setState(176);
     mulExp();
-    setState(159);
+    setState(182);
     _errHandler->sync(this);
     _la = _input->LA(1);
     while (_la == MiniCParser::T_ADD
 
     || _la == MiniCParser::T_SUB) {
-      setState(154);
+      setState(177);
       addOp();
-      setState(155);
+      setState(178);
       mulExp();
-      setState(161);
+      setState(184);
       _errHandler->sync(this);
       _la = _input->LA(1);
     }
@@ -1556,7 +1779,7 @@ std::any MiniCParser::MulExpContext::accept(tree::ParseTreeVisitor *visitor) {
 
 MiniCParser::MulExpContext* MiniCParser::mulExp() {
   MulExpContext *_localctx = _tracker.createInstance<MulExpContext>(_ctx, getState());
-  enterRule(_localctx, 30, MiniCParser::RuleMulExp);
+  enterRule(_localctx, 36, MiniCParser::RuleMulExp);
   size_t _la = 0;
 
 #if __cplusplus > 201703L
@@ -1568,18 +1791,18 @@ MiniCParser::MulExpContext* MiniCParser::mulExp() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(162);
+    setState(185);
     unaryExp();
-    setState(168);
+    setState(191);
     _errHandler->sync(this);
     _la = _input->LA(1);
     while ((((_la & ~ 0x3fULL) == 0) &&
       ((1ULL << _la) & 7168) != 0)) {
-      setState(163);
+      setState(186);
       mulOp();
-      setState(164);
+      setState(187);
       unaryExp();
-      setState(170);
+      setState(193);
       _errHandler->sync(this);
       _la = _input->LA(1);
     }
@@ -1627,7 +1850,7 @@ std::any MiniCParser::MulOpContext::accept(tree::ParseTreeVisitor *visitor) {
 
 MiniCParser::MulOpContext* MiniCParser::mulOp() {
   MulOpContext *_localctx = _tracker.createInstance<MulOpContext>(_ctx, getState());
-  enterRule(_localctx, 32, MiniCParser::RuleMulOp);
+  enterRule(_localctx, 38, MiniCParser::RuleMulOp);
   size_t _la = 0;
 
 #if __cplusplus > 201703L
@@ -1639,7 +1862,7 @@ MiniCParser::MulOpContext* MiniCParser::mulOp() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(171);
+    setState(194);
     _la = _input->LA(1);
     if (!((((_la & ~ 0x3fULL) == 0) &&
       ((1ULL << _la) & 7168) != 0))) {
@@ -1689,7 +1912,7 @@ std::any MiniCParser::AddOpContext::accept(tree::ParseTreeVisitor *visitor) {
 
 MiniCParser::AddOpContext* MiniCParser::addOp() {
   AddOpContext *_localctx = _tracker.createInstance<AddOpContext>(_ctx, getState());
-  enterRule(_localctx, 34, MiniCParser::RuleAddOp);
+  enterRule(_localctx, 40, MiniCParser::RuleAddOp);
   size_t _la = 0;
 
 #if __cplusplus > 201703L
@@ -1701,7 +1924,7 @@ MiniCParser::AddOpContext* MiniCParser::addOp() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(173);
+    setState(196);
     _la = _input->LA(1);
     if (!(_la == MiniCParser::T_ADD
 
@@ -1820,7 +2043,7 @@ std::any MiniCParser::UnaryNotContext::accept(tree::ParseTreeVisitor *visitor) {
 }
 MiniCParser::UnaryExpContext* MiniCParser::unaryExp() {
   UnaryExpContext *_localctx = _tracker.createInstance<UnaryExpContext>(_ctx, getState());
-  enterRule(_localctx, 36, MiniCParser::RuleUnaryExp);
+  enterRule(_localctx, 42, MiniCParser::RuleUnaryExp);
   size_t _la = 0;
 
 #if __cplusplus > 201703L
@@ -1831,15 +2054,15 @@ MiniCParser::UnaryExpContext* MiniCParser::unaryExp() {
     exitRule();
   });
   try {
-    setState(186);
+    setState(209);
     _errHandler->sync(this);
-    switch (getInterpreter<atn::ParserATNSimulator>()->adaptivePredict(_input, 15, _ctx)) {
+    switch (getInterpreter<atn::ParserATNSimulator>()->adaptivePredict(_input, 18, _ctx)) {
     case 1: {
       _localctx = _tracker.createInstance<MiniCParser::UnaryNegationContext>(_localctx);
       enterOuterAlt(_localctx, 1);
-      setState(175);
+      setState(198);
       match(MiniCParser::T_SUB);
-      setState(176);
+      setState(199);
       unaryExp();
       break;
     }
@@ -1847,9 +2070,9 @@ MiniCParser::UnaryExpContext* MiniCParser::unaryExp() {
     case 2: {
       _localctx = _tracker.createInstance<MiniCParser::UnaryNotContext>(_localctx);
       enterOuterAlt(_localctx, 2);
-      setState(177);
+      setState(200);
       match(MiniCParser::T_NOT);
-      setState(178);
+      setState(201);
       unaryExp();
       break;
     }
@@ -1857,7 +2080,7 @@ MiniCParser::UnaryExpContext* MiniCParser::unaryExp() {
     case 3: {
       _localctx = _tracker.createInstance<MiniCParser::PrimaryExpressionContext>(_localctx);
       enterOuterAlt(_localctx, 3);
-      setState(179);
+      setState(202);
       primaryExp();
       break;
     }
@@ -1865,20 +2088,20 @@ MiniCParser::UnaryExpContext* MiniCParser::unaryExp() {
     case 4: {
       _localctx = _tracker.createInstance<MiniCParser::FunctionCallExpressionContext>(_localctx);
       enterOuterAlt(_localctx, 4);
-      setState(180);
+      setState(203);
       match(MiniCParser::T_ID);
-      setState(181);
+      setState(204);
       match(MiniCParser::T_L_PAREN);
-      setState(183);
+      setState(206);
       _errHandler->sync(this);
 
       _la = _input->LA(1);
       if ((((_la & ~ 0x3fULL) == 0) &&
         ((1ULL << _la) & 3223323138) != 0)) {
-        setState(182);
+        setState(205);
         realParamList();
       }
-      setState(185);
+      setState(208);
       match(MiniCParser::T_R_PAREN);
       break;
     }
@@ -1938,7 +2161,7 @@ std::any MiniCParser::PrimaryExpContext::accept(tree::ParseTreeVisitor *visitor)
 
 MiniCParser::PrimaryExpContext* MiniCParser::primaryExp() {
   PrimaryExpContext *_localctx = _tracker.createInstance<PrimaryExpContext>(_ctx, getState());
-  enterRule(_localctx, 38, MiniCParser::RulePrimaryExp);
+  enterRule(_localctx, 44, MiniCParser::RulePrimaryExp);
 
 #if __cplusplus > 201703L
   auto onExit = finally([=, this] {
@@ -1948,30 +2171,30 @@ MiniCParser::PrimaryExpContext* MiniCParser::primaryExp() {
     exitRule();
   });
   try {
-    setState(194);
+    setState(217);
     _errHandler->sync(this);
     switch (_input->LA(1)) {
       case MiniCParser::T_L_PAREN: {
         enterOuterAlt(_localctx, 1);
-        setState(188);
+        setState(211);
         match(MiniCParser::T_L_PAREN);
-        setState(189);
+        setState(212);
         expr();
-        setState(190);
+        setState(213);
         match(MiniCParser::T_R_PAREN);
         break;
       }
 
       case MiniCParser::T_DIGIT: {
         enterOuterAlt(_localctx, 2);
-        setState(192);
+        setState(215);
         match(MiniCParser::T_DIGIT);
         break;
       }
 
       case MiniCParser::T_ID: {
         enterOuterAlt(_localctx, 3);
-        setState(193);
+        setState(216);
         lVal();
         break;
       }
@@ -2027,7 +2250,7 @@ std::any MiniCParser::RealParamListContext::accept(tree::ParseTreeVisitor *visit
 
 MiniCParser::RealParamListContext* MiniCParser::realParamList() {
   RealParamListContext *_localctx = _tracker.createInstance<RealParamListContext>(_ctx, getState());
-  enterRule(_localctx, 40, MiniCParser::RuleRealParamList);
+  enterRule(_localctx, 46, MiniCParser::RuleRealParamList);
   size_t _la = 0;
 
 #if __cplusplus > 201703L
@@ -2039,17 +2262,17 @@ MiniCParser::RealParamListContext* MiniCParser::realParamList() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(196);
+    setState(219);
     expr();
-    setState(201);
+    setState(224);
     _errHandler->sync(this);
     _la = _input->LA(1);
     while (_la == MiniCParser::T_COMMA) {
-      setState(197);
+      setState(220);
       match(MiniCParser::T_COMMA);
-      setState(198);
+      setState(221);
       expr();
-      setState(203);
+      setState(226);
       _errHandler->sync(this);
       _la = _input->LA(1);
     }
@@ -2089,7 +2312,7 @@ std::any MiniCParser::LValContext::accept(tree::ParseTreeVisitor *visitor) {
 
 MiniCParser::LValContext* MiniCParser::lVal() {
   LValContext *_localctx = _tracker.createInstance<LValContext>(_ctx, getState());
-  enterRule(_localctx, 42, MiniCParser::RuleLVal);
+  enterRule(_localctx, 48, MiniCParser::RuleLVal);
 
 #if __cplusplus > 201703L
   auto onExit = finally([=, this] {
@@ -2100,7 +2323,7 @@ MiniCParser::LValContext* MiniCParser::lVal() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(204);
+    setState(227);
     match(MiniCParser::T_ID);
    
   }

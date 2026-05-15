@@ -192,8 +192,29 @@ bool IRGenerator::ir_function_define(ast_node * node)
 	ast_node * param_node = node->sons[2];
 	ast_node * block_node = node->sons[3];
 
+	std::vector<FormalParam *> formalParams;
+	formalParams.reserve(param_node->sons.size());
+	for (auto paramAst: param_node->sons) {
+		Type * paramType = nullptr;
+		std::string paramName;
+
+		if (paramAst->node_type == ast_operator_type::AST_OP_VAR_DECL && paramAst->sons.size() >= 2) {
+			paramType = paramAst->sons[0]->type;
+			paramName = paramAst->sons[1]->name;
+		} else if (paramAst->node_type == ast_operator_type::AST_OP_FUNC_FORMAL_PARAM) {
+			paramType = paramAst->type;
+			paramName = paramAst->name;
+		}
+
+		if (!paramType || paramName.empty()) {
+			return false;
+		}
+
+		formalParams.push_back(new FormalParam(paramType, paramName));
+	}
+
 	// 创建一个新的函数定义
-	Function * newFunc = module->newFunction(name_node->name, type_node->type);
+	Function * newFunc = module->newFunction(name_node->name, type_node->type, formalParams);
 	if (!newFunc) {
 		// 新定义的函数已经存在，则失败返回。
 		// TODO 自行追加语义错误处理
@@ -238,7 +259,9 @@ bool IRGenerator::ir_function_define(ast_node * node)
 	}
 	newFunc->setReturnValue(retValue);
 
-	// 这里最好设置返回值变量的初值为0，以便在没有返回值时能够返回0
+	if (retValue) {
+		node->blockInsts.addInst(new MoveInstruction(newFunc, retValue, module->newConstInt(0)));
+	}
 
 	// 函数内已经进入作用域，内部不再需要做变量的作用域管理
 	block_node->needScope = false;
@@ -279,12 +302,45 @@ bool IRGenerator::ir_function_define(ast_node * node)
 /// @return 翻译是否成功，true：成功，false：失败
 bool IRGenerator::ir_function_formal_params(ast_node * node)
 {
-	// TODO 目前形参还不支持，直接返回true
+	Function * currentFunc = module->getCurrentFunction();
+	if (!currentFunc) {
+		return false;
+	}
 
-	// 每个形参变量都创建对应的临时变量，用于表达实参转递的值
-	// 而真实的形参则创建函数内的局部变量。
-	// 然后产生赋值指令，用于把表达实参值的临时变量拷贝到形参局部变量上。
-	// 请注意这些指令要放在Entry指令后面，因此处理的先后上要注意。
+	auto & params = currentFunc->getParams();
+	if (node->sons.size() != params.size()) {
+		return false;
+	}
+
+	for (size_t i = 0; i < params.size(); i++) {
+		auto * formal = params[i];
+		auto * paramAst = node->sons[i];
+
+		Type * paramType = nullptr;
+		std::string paramName;
+		if (paramAst->node_type == ast_operator_type::AST_OP_VAR_DECL && paramAst->sons.size() >= 2) {
+			paramType = paramAst->sons[0]->type;
+			paramName = paramAst->sons[1]->name;
+		} else if (paramAst->node_type == ast_operator_type::AST_OP_FUNC_FORMAL_PARAM) {
+			paramType = paramAst->type;
+			paramName = paramAst->name;
+		}
+
+		if (!paramType || paramName.empty()) {
+			return false;
+		}
+
+		if (formal->getType() != paramType) {
+			return false;
+		}
+
+		Value * localParamVar = module->newVarValue(paramType, paramName);
+		if (!localParamVar) {
+			return false;
+		}
+
+		node->blockInsts.addInst(new MoveInstruction(currentFunc, localParamVar, formal));
+	}
 
 	return true;
 }
@@ -345,6 +401,9 @@ bool IRGenerator::ir_return(ast_node * node)
 
 	// 返回值存在时则移动指令到node中
 	if (right) {
+		if (currentFunc->getReturnType()->isVoidType() || currentFunc->getReturnValue() == nullptr) {
+			return false;
+		}
 
 		// 创建临时变量保存IR的值，以及线性IR指令
 		node->blockInsts.addInst(right->blockInsts);

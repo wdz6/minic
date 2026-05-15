@@ -13,8 +13,13 @@ grammar MiniC;
 // 源文件编译单元定义
 compileUnit: (funcDef | varDecl)* EOF;
 
-// 函数定义，目前不支持形参，也不支持返回void类型等
-funcDef: T_INT T_ID T_L_PAREN T_R_PAREN block;
+funcDef: funcType T_ID T_L_PAREN formalParamList? T_R_PAREN block;
+
+funcType: T_INT | T_VOID;
+
+formalParamList: formalParam (T_COMMA formalParam)*;
+
+formalParam: basicType T_ID;
 
 // 语句块看用作函数体，这里允许多个语句，并且不含任何语句
 block: T_L_BRACE blockItemList? T_R_BRACE;
@@ -36,7 +41,7 @@ varDef: T_ID;
 
 // 语句支持return、赋值、if-else、while、break、continue
 statement:
-	T_RETURN expr T_SEMICOLON			# returnStatement
+	T_RETURN expr? T_SEMICOLON			# returnStatement
 	| lVal T_ASSIGN expr T_SEMICOLON	# assignStatement
 	| T_IF T_L_PAREN expr T_R_PAREN statement (T_ELSE statement)?	# ifStatement
 	| T_WHILE T_L_PAREN expr T_R_PAREN statement	# whileStatement
