@@ -197,6 +197,8 @@ public:
 	/// @param var 变量
 	void lea_var(int rs_reg_no, Value * var);
 
+	void lea_symbol(int rs_reg_no, std::string name);
+
 	/// @brief 保存寄存器到变量
 	/// @param src_reg_no 源寄存器号
 	/// @param var 变量

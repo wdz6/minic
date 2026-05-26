@@ -29,6 +29,11 @@
 #include "CondGotoInstruction.h"
 #include "FuncCallInstruction.h"
 #include "MoveInstruction.h"
+#include "GetElementPtrInstruction.h"
+#include "LoadInstruction.h"
+#include "StoreInstruction.h"
+#include "GlobalVariable.h"
+#include "ArrayType.h"
 
 /// @brief 构造函数
 /// @param _irCode 指令
@@ -63,6 +68,10 @@ InstSelectorArm32::InstSelectorArm32(
 
 	translator_handlers[IRInstOperator::IRINST_OP_FUNC_CALL] = &InstSelectorArm32::translate_call;
 	translator_handlers[IRInstOperator::IRINST_OP_ARG] = &InstSelectorArm32::translate_arg;
+
+	translator_handlers[IRInstOperator::IRINST_OP_GEP] = &InstSelectorArm32::translate_gep;
+	translator_handlers[IRInstOperator::IRINST_OP_LOAD] = &InstSelectorArm32::translate_load;
+	translator_handlers[IRInstOperator::IRINST_OP_STORE] = &InstSelectorArm32::translate_store;
 }
 
 ///
@@ -661,4 +670,142 @@ void InstSelectorArm32::translate_arg(Instruction * inst)
 	}
 
 	realArgCount++;
+}
+
+void InstSelectorArm32::translate_gep(Instruction * inst)
+{
+	Value * result = inst;
+	Value * base = inst->getOperand(0);
+	Value * index = inst->getOperand(1);
+
+	int32_t base_reg_no = base->getRegId();
+	int32_t index_reg_no = index->getRegId();
+	int32_t result_reg_no = inst->getRegId();
+
+	int32_t load_base_reg_no;
+	int32_t load_index_reg_no;
+	int32_t load_result_reg_no;
+
+	if (base_reg_no == -1) {
+		load_base_reg_no = simpleRegisterAllocator.Allocate(base);
+
+		if (Instanceof(globalVar, GlobalVariable *, base)) {
+			iloc.lea_symbol(load_base_reg_no, globalVar->getName());
+		} else if (base->getType()->isArrayType()) {
+			Instanceof(arrType, ArrayType *, base->getType());
+			if (arrType && (!arrType->isPointerLike())) {
+				iloc.lea_var(load_base_reg_no, base);
+			} else {
+				iloc.load_var(load_base_reg_no, base);
+			}
+		} else {
+			iloc.load_var(load_base_reg_no, base);
+		}
+	} else {
+		load_base_reg_no = base_reg_no;
+	}
+
+	if (index_reg_no == -1) {
+		load_index_reg_no = simpleRegisterAllocator.Allocate(index);
+		iloc.load_var(load_index_reg_no, index);
+	} else {
+		load_index_reg_no = index_reg_no;
+	}
+
+	if (result_reg_no == -1) {
+		load_result_reg_no = simpleRegisterAllocator.Allocate(result);
+	} else {
+		load_result_reg_no = result_reg_no;
+	}
+
+	if (load_result_reg_no != load_index_reg_no) {
+		iloc.inst("lsl", PlatformArm32::regName[load_result_reg_no], PlatformArm32::regName[load_index_reg_no], "#2");
+		iloc.inst(
+			"add",
+			PlatformArm32::regName[load_result_reg_no],
+			PlatformArm32::regName[load_base_reg_no],
+			PlatformArm32::regName[load_result_reg_no]);
+	} else {
+		int32_t tmp_reg = simpleRegisterAllocator.Allocate();
+		iloc.inst("lsl", PlatformArm32::regName[tmp_reg], PlatformArm32::regName[load_index_reg_no], "#2");
+		iloc.inst(
+			"add",
+			PlatformArm32::regName[load_result_reg_no],
+			PlatformArm32::regName[load_base_reg_no],
+			PlatformArm32::regName[tmp_reg]);
+		simpleRegisterAllocator.free(tmp_reg);
+	}
+
+	if (result_reg_no == -1) {
+		iloc.store_var(load_result_reg_no, result, ARM32_TMP_REG_NO);
+	}
+
+	simpleRegisterAllocator.free(base);
+	simpleRegisterAllocator.free(index);
+	simpleRegisterAllocator.free(result);
+}
+
+void InstSelectorArm32::translate_load(Instruction * inst)
+{
+	Value * result = inst;
+	Value * ptr = inst->getOperand(0);
+
+	int32_t ptr_reg_no = ptr->getRegId();
+	int32_t result_reg_no = inst->getRegId();
+
+	int32_t load_ptr_reg_no;
+	int32_t load_result_reg_no;
+
+	if (ptr_reg_no == -1) {
+		load_ptr_reg_no = simpleRegisterAllocator.Allocate(ptr);
+		iloc.load_var(load_ptr_reg_no, ptr);
+	} else {
+		load_ptr_reg_no = ptr_reg_no;
+	}
+
+	if (result_reg_no == -1) {
+		load_result_reg_no = simpleRegisterAllocator.Allocate(result);
+	} else {
+		load_result_reg_no = result_reg_no;
+	}
+
+	iloc.load_base(load_result_reg_no, load_ptr_reg_no, 0);
+
+	if (result_reg_no == -1) {
+		iloc.store_var(load_result_reg_no, result, ARM32_TMP_REG_NO);
+	}
+
+	simpleRegisterAllocator.free(ptr);
+	simpleRegisterAllocator.free(result);
+}
+
+void InstSelectorArm32::translate_store(Instruction * inst)
+{
+	Value * ptr = inst->getOperand(0);
+	Value * value = inst->getOperand(1);
+
+	int32_t ptr_reg_no = ptr->getRegId();
+	int32_t value_reg_no = value->getRegId();
+
+	int32_t load_ptr_reg_no;
+	int32_t load_value_reg_no;
+
+	if (ptr_reg_no == -1) {
+		load_ptr_reg_no = simpleRegisterAllocator.Allocate(ptr);
+		iloc.load_var(load_ptr_reg_no, ptr);
+	} else {
+		load_ptr_reg_no = ptr_reg_no;
+	}
+
+	if (value_reg_no == -1) {
+		load_value_reg_no = simpleRegisterAllocator.Allocate(value);
+		iloc.load_var(load_value_reg_no, value);
+	} else {
+		load_value_reg_no = value_reg_no;
+	}
+
+	iloc.store_base(load_value_reg_no, load_ptr_reg_no, 0, ARM32_TMP_REG_NO);
+
+	simpleRegisterAllocator.free(ptr);
+	simpleRegisterAllocator.free(value);
 }

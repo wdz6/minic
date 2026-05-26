@@ -87,6 +87,9 @@ protected:
 	void translate_cmp_le(Instruction * inst);
 	void translate_cmp_ge(Instruction * inst);
 	void translate_cond_goto(Instruction * inst);
+	void translate_gep(Instruction * inst);
+	void translate_load(Instruction * inst);
+	void translate_store(Instruction * inst);
 
 	/// @brief 二元操作指令翻译成ARM32汇编
 	/// @param inst IR指令

@@ -455,6 +455,11 @@ void ILocArm32::lea_var(int rs_reg_no, Value * var)
 	leaStack(rs_reg_no, var_baseRegId, var_offset);
 }
 
+void ILocArm32::lea_symbol(int rs_reg_no, std::string name)
+{
+	load_symbol(rs_reg_no, name);
+}
+
 /// @brief 保存寄存器到变量，保证将计算结果（r8）保存到变量
 /// @param src_reg_no 源寄存器
 /// @param dest_var  变量

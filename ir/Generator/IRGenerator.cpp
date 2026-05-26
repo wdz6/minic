@@ -838,7 +838,15 @@ bool IRGenerator::ir_array_addr(ast_node * node)
 	}
 
 	Type * intPtrType = const_cast<PointerType *>(PointerType::get(IntegerType::getTypeInt()));
-	auto gepInst = new GetElementPtrInstruction(currentFunc, base, linear, intPtrType);
+
+	Value * basePtr = base;
+	if (!arrType->isPointerLike()) {
+		auto decayInst = new GetElementPtrInstruction(currentFunc, base, module->newConstInt(0), intPtrType);
+		node->blockInsts.addInst(decayInst);
+		basePtr = decayInst;
+	}
+
+	auto gepInst = new GetElementPtrInstruction(currentFunc, basePtr, linear, intPtrType);
 	node->blockInsts.addInst(gepInst);
 
 	node->val = gepInst;
