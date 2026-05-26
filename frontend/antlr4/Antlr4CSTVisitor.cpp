@@ -20,6 +20,7 @@
 #include "Antlr4CSTVisitor.h"
 #include "AST.h"
 #include "AttrType.h"
+#include "ArrayType.h"
 
 #define Instanceof(res, type, var) auto res = dynamic_cast<type>(var)
 
@@ -132,7 +133,38 @@ std::any MiniCCSTVisitor::visitFormalParam(MiniCParser::FormalParamContext * ctx
 	int64_t lineNo = (int64_t) ctx->T_ID()->getSymbol()->getLine();
 
 	ast_node * id_node = ast_node::New(varId, lineNo);
-	ast_node * type_node = ast_node::create_type_node(typeAttr);
+
+	Type * baseType = ast_node::typeAttr2Type(typeAttr);
+	Type * varType = baseType;
+
+	// 数组形参：形参传递的是首地址；第1维记为0，其它维度取声明值
+	const std::string text = ctx->getText();
+	size_t bracketCount = 0;
+	for (char ch: text) {
+		if (ch == '[') {
+			bracketCount++;
+		}
+	}
+
+	if (bracketCount > 0) {
+		std::vector<int32_t> dims;
+		dims.reserve(bracketCount);
+		dims.push_back(0);
+
+		auto digitTokens = ctx->T_DIGIT();
+		size_t digitIndex = 0;
+		for (size_t dimIndex = 1; dimIndex < bracketCount; dimIndex++) {
+			if (digitIndex < digitTokens.size()) {
+				dims.push_back((int32_t) std::stoll(digitTokens[digitIndex++]->getText()));
+			} else {
+				dims.push_back(0);
+			}
+		}
+
+		varType = new ArrayType(baseType, dims);
+	}
+
+	ast_node * type_node = ast_node::New(varType);
 
 	return ast_node::New(ast_operator_type::AST_OP_VAR_DECL, type_node, id_node);
 }
@@ -359,7 +391,25 @@ std::any MiniCCSTVisitor::visitAssignStatement(MiniCParser::AssignStatementConte
 	// 识别文法产生式：assignStatement: lVal T_ASSIGN expr T_SEMICOLON
 
 	// 赋值左侧左值Lval遍历产生节点
-	auto lvalNode = std::any_cast<ast_node *>(visitLVal(ctx->lVal()));
+	ast_node * lvalNode = nullptr;
+	auto lvalCtx = ctx->lVal();
+	if (lvalCtx->expr().empty()) {
+		lvalNode = std::any_cast<ast_node *>(visitLVal(lvalCtx));
+	} else {
+		auto varId = lvalCtx->T_ID()->getText();
+		int64_t lineNo = (int64_t) lvalCtx->T_ID()->getSymbol()->getLine();
+
+		auto addrNode = ast_node::New(ast_operator_type::AST_OP_ARRAY_ADDR);
+		addrNode->name = varId;
+		addrNode->line_no = lineNo;
+
+		for (auto idxExprCtx: lvalCtx->expr()) {
+			auto idxExprNode = std::any_cast<ast_node *>(visitExpr(idxExprCtx));
+			(void) addrNode->insert_son_node(idxExprNode);
+		}
+
+		lvalNode = addrNode;
+	}
 
 	// 赋值右侧expr遍历
 	auto exprNode = std::any_cast<ast_node *>(visitExpr(ctx->expr()));
@@ -552,14 +602,27 @@ std::any MiniCCSTVisitor::visitPrimaryExp(MiniCParser::PrimaryExpContext * ctx)
 
 std::any MiniCCSTVisitor::visitLVal(MiniCParser::LValContext * ctx)
 {
-	// 识别文法产生式：lVal: T_ID;
-	// 获取ID的名字
-	auto varId = ctx->T_ID()->getText();
+	// 识别文法产生式：lVal: T_ID ('[' expr ']')*;
 
-	// 获取行号
+	auto varId = ctx->T_ID()->getText();
 	int64_t lineNo = (int64_t) ctx->T_ID()->getSymbol()->getLine();
 
-	return ast_node::New(varId, lineNo);
+	// 无下标：返回标识符叶子节点（变量/数组名）
+	if (ctx->expr().empty()) {
+		return ast_node::New(varId, lineNo);
+	}
+
+	// 有下标：数组元素取值
+	auto loadNode = ast_node::New(ast_operator_type::AST_OP_ARRAY_LOAD);
+	loadNode->name = varId;
+	loadNode->line_no = lineNo;
+
+	for (auto idxExprCtx: ctx->expr()) {
+		auto idxExprNode = std::any_cast<ast_node *>(visitExpr(idxExprCtx));
+		(void) loadNode->insert_son_node(idxExprNode);
+	}
+
+	return loadNode;
 }
 
 std::any MiniCCSTVisitor::visitVarDecl(MiniCParser::VarDeclContext * ctx)
@@ -573,11 +636,25 @@ std::any MiniCCSTVisitor::visitVarDecl(MiniCParser::VarDeclContext * ctx)
 	type_attr typeAttr = std::any_cast<type_attr>(visitBasicType(ctx->basicType()));
 
 	for (auto & varCtx: ctx->varDef()) {
-		// 变量名节点
-		ast_node * id_node = std::any_cast<ast_node *>(visitVarDef(varCtx));
+		// 变量名
+		auto varId = varCtx->T_ID()->getText();
+		int64_t lineNo = (int64_t) varCtx->T_ID()->getSymbol()->getLine();
 
-		// 创建类型节点
-		ast_node * type_node = ast_node::create_type_node(typeAttr);
+		ast_node * id_node = ast_node::New(varId, lineNo);
+
+		// 变量类型（支持数组）
+		Type * baseType = ast_node::typeAttr2Type(typeAttr);
+		Type * varType = baseType;
+
+		std::vector<int32_t> dims;
+		for (auto dimTok: varCtx->T_DIGIT()) {
+			dims.push_back((int32_t) std::stoll(dimTok->getText()));
+		}
+		if (!dims.empty()) {
+			varType = new ArrayType(baseType, dims);
+		}
+
+		ast_node * type_node = ast_node::New(varType);
 
 		// 创建变量定义节点
 		ast_node * decl_node = ast_node::New(ast_operator_type::AST_OP_VAR_DECL, type_node, id_node);
@@ -591,7 +668,7 @@ std::any MiniCCSTVisitor::visitVarDecl(MiniCParser::VarDeclContext * ctx)
 
 std::any MiniCCSTVisitor::visitVarDef(MiniCParser::VarDefContext * ctx)
 {
-	// varDef: T_ID;
+	// varDef: T_ID ('[' T_DIGIT ']')*;
 
 	auto varId = ctx->T_ID()->getText();
 

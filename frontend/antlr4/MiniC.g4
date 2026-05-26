@@ -19,7 +19,7 @@ funcType: T_INT | T_VOID;
 
 formalParamList: formalParam (T_COMMA formalParam)*;
 
-formalParam: basicType T_ID;
+formalParam: basicType T_ID ('[' T_DIGIT? ']')*;
 
 // 语句块看用作函数体，这里允许多个语句，并且不含任何语句
 block: T_L_BRACE blockItemList? T_R_BRACE;
@@ -37,7 +37,7 @@ varDecl: basicType varDef (T_COMMA varDef)* T_SEMICOLON;
 basicType: T_INT;
 
 // 变量定义
-varDef: T_ID;
+varDef: T_ID ('[' T_DIGIT ']')*;
 
 // 语句支持return、赋值、if-else、while、break、continue
 statement:
@@ -90,7 +90,7 @@ primaryExp: T_L_PAREN expr T_R_PAREN | T_DIGIT | lVal;
 realParamList: expr (T_COMMA expr)*;
 
 // 左值表达式
-lVal: T_ID;
+lVal: T_ID ('[' expr ']')*;
 
 // 用正规式来进行词法规则的描述
 

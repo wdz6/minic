@@ -34,6 +34,11 @@
 #include "MoveInstruction.h"
 #include "GotoInstruction.h"
 #include "CondGotoInstruction.h"
+#include "GetElementPtrInstruction.h"
+#include "LoadInstruction.h"
+#include "StoreInstruction.h"
+#include "ArrayType.h"
+#include "PointerType.h"
 
 /// @brief 构造函数
 /// @param _root AST的根
@@ -86,6 +91,10 @@ IRGenerator::IRGenerator(ast_node * _root, Module * _module) : root(_root), modu
 	/* 变量定义语句 */
 	ast2ir_handlers[ast_operator_type::AST_OP_DECL_STMT] = &IRGenerator::ir_declare_statment;
 	ast2ir_handlers[ast_operator_type::AST_OP_VAR_DECL] = &IRGenerator::ir_variable_declare;
+
+	/* 数组访问 */
+	ast2ir_handlers[ast_operator_type::AST_OP_ARRAY_LOAD] = &IRGenerator::ir_array_load;
+	ast2ir_handlers[ast_operator_type::AST_OP_ARRAY_ADDR] = &IRGenerator::ir_array_addr;
 
 	/* 语句块 */
 	ast2ir_handlers[ast_operator_type::AST_OP_BLOCK] = &IRGenerator::ir_block;
@@ -698,16 +707,24 @@ bool IRGenerator::ir_assign(ast_node * node)
 		return false;
 	}
 
-	// 这里只处理整型的数据，如需支持实数，则需要针对类型进行处理
+	// 数组元素赋值：*ptr = value
+	if (son1_node->node_type == ast_operator_type::AST_OP_ARRAY_ADDR) {
+		StoreInstruction * storeInst = new StoreInstruction(module->getCurrentFunction(), left->val, right->val);
+
+		node->blockInsts.addInst(right->blockInsts);
+		node->blockInsts.addInst(left->blockInsts);
+		node->blockInsts.addInst(storeInst);
+
+		node->val = storeInst;
+		return true;
+	}
 
 	MoveInstruction * movInst = new MoveInstruction(module->getCurrentFunction(), left->val, right->val);
 
-	// 创建临时变量保存IR的值，以及线性IR指令
 	node->blockInsts.addInst(right->blockInsts);
 	node->blockInsts.addInst(left->blockInsts);
 	node->blockInsts.addInst(movInst);
 
-	// 这里假定赋值的类型是一致的
 	node->val = movInst;
 
 	return true;
@@ -743,6 +760,101 @@ bool IRGenerator::ir_variable_declare(ast_node * node)
 
 	node->val = module->newVarValue(node->sons[0]->type, node->sons[1]->name);
 
+	return true;
+}
+
+static int64_t product_dims(const std::vector<int32_t> & dims, size_t startIndex)
+{
+	int64_t prod = 1;
+	for (size_t i = startIndex; i < dims.size(); i++) {
+		if (dims[i] <= 0) {
+			return 0;
+		}
+		prod *= dims[i];
+	}
+	return prod;
+}
+
+bool IRGenerator::ir_array_addr(ast_node * node)
+{
+	Function * currentFunc = module->getCurrentFunction();
+	if (!currentFunc) {
+		return false;
+	}
+
+	Value * base = module->findVarValue(node->name);
+	if (!base || !base->getType()->isArrayType()) {
+		return false;
+	}
+
+	Instanceof(arrType, ArrayType *, base->getType());
+	if (!arrType) {
+		return false;
+	}
+
+	const std::vector<int32_t> & dims = arrType->getDims();
+	if (dims.empty()) {
+		return false;
+	}
+
+	if (node->sons.size() != dims.size()) {
+		return false;
+	}
+
+	std::vector<Value *> idxVals;
+	idxVals.reserve(node->sons.size());
+
+	for (auto idxNode: node->sons) {
+		auto idxAst = ir_visit_ast_node(idxNode);
+		if (!idxAst) {
+			return false;
+		}
+		node->blockInsts.addInst(idxAst->blockInsts);
+		idxVals.push_back(idxAst->val);
+	}
+
+	Value * linear = nullptr;
+	for (size_t i = 0; i < idxVals.size(); i++) {
+		int64_t stride = product_dims(dims, i + 1);
+		if (stride == 0) {
+			return false;
+		}
+
+		Value * term = idxVals[i];
+		if (stride != 1) {
+			auto strideConst = module->newConstInt((int32_t) stride);
+			auto mulInst = new BinaryInstruction(currentFunc, IRInstOperator::IRINST_OP_MUL_I, term, strideConst, IntegerType::getTypeInt());
+			node->blockInsts.addInst(mulInst);
+			term = mulInst;
+		}
+
+		if (!linear) {
+			linear = term;
+		} else {
+			auto addInst = new BinaryInstruction(currentFunc, IRInstOperator::IRINST_OP_ADD_I, linear, term, IntegerType::getTypeInt());
+			node->blockInsts.addInst(addInst);
+			linear = addInst;
+		}
+	}
+
+	Type * intPtrType = const_cast<PointerType *>(PointerType::get(IntegerType::getTypeInt()));
+	auto gepInst = new GetElementPtrInstruction(currentFunc, base, linear, intPtrType);
+	node->blockInsts.addInst(gepInst);
+
+	node->val = gepInst;
+	return true;
+}
+
+bool IRGenerator::ir_array_load(ast_node * node)
+{
+	if (!ir_array_addr(node)) {
+		return false;
+	}
+
+	Function * currentFunc = module->getCurrentFunction();
+	auto loadInst = new LoadInstruction(currentFunc, node->val, IntegerType::getTypeInt());
+	node->blockInsts.addInst(loadInst);
+	node->val = loadInst;
 	return true;
 }
 
@@ -797,8 +909,20 @@ bool IRGenerator::ir_function_call(ast_node * node)
 				return false;
 			}
 
-			realParams.push_back(temp->val);
 			node->blockInsts.addInst(temp->blockInsts);
+
+			Value * argVal = temp->val;
+			if (argVal && argVal->getType()->isArrayType()) {
+				Instanceof(arrType, ArrayType *, argVal->getType());
+				if (arrType && (!arrType->isPointerLike())) {
+					Type * intPtrType = const_cast<PointerType *>(PointerType::get(IntegerType::getTypeInt()));
+					auto gepInst = new GetElementPtrInstruction(currentFunc, argVal, module->newConstInt(0), intPtrType);
+					node->blockInsts.addInst(gepInst);
+					argVal = gepInst;
+				}
+			}
+
+			realParams.push_back(argVal);
 		}
 	}
 

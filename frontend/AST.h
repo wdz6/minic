@@ -85,6 +85,12 @@ enum class ast_operator_type : int {
 	/// @brief 变量声明
 	AST_OP_VAR_DECL,
 
+	/// @brief 数组元素取值（读）表达式，节点name为数组名，sons为下标表达式列表
+	AST_OP_ARRAY_LOAD,
+
+	/// @brief 数组元素取址（写/取地址），节点name为数组名，sons为下标表达式列表
+	AST_OP_ARRAY_ADDR,
+
 	/// @brief 二元运算符+
 	AST_OP_ADD,
 

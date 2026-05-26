@@ -79,6 +79,15 @@ enum class IRInstOperator : std::int8_t {
 	/// @brief 比较大于等于指令，二元运算，结果0或1
 	IRINST_OP_CMP_GE,
 
+	/// @brief 计算地址指令，getelementptr（GEP）
+	IRINST_OP_GEP,
+
+	/// @brief 从指针解引用读取到寄存器型值（%t = *%p）
+	IRINST_OP_LOAD,
+
+	/// @brief 向指针解引用写入值（*%p = %v）
+	IRINST_OP_STORE,
+
 	/* 后续可追加其他的IR指令 */
 
 	/// @brief 最大指令码，也是无效指令

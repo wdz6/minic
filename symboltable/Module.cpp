@@ -18,6 +18,7 @@
 #include "ScopeStack.h"
 #include "Common.h"
 #include "VoidType.h"
+#include "PointerType.h"
 
 Module::Module(std::string _name) : name(_name)
 {
@@ -33,6 +34,14 @@ Module::Module(std::string _name) : name(_name)
 	// 加入内置函数putch
 	(void) newFunction("putch", VoidType::getType(), {new FormalParam{IntegerType::getTypeInt(), ""}}, true);
 	(void) newFunction("getch", IntegerType::getTypeInt(), {}, true);
+
+	Type * intPtrType = const_cast<PointerType *>(PointerType::get(IntegerType::getTypeInt()));
+	(void) newFunction("getarray", IntegerType::getTypeInt(), {new FormalParam{intPtrType, ""}}, true);
+	(void) newFunction(
+		"putarray",
+		VoidType::getType(),
+		{new FormalParam{IntegerType::getTypeInt(), ""}, new FormalParam{intPtrType, ""}},
+		true);
 }
 
 /// @brief 进入作用域，如进入函数体块、语句块等

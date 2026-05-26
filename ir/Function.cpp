@@ -1,4 +1,4 @@
-﻿///
+///
 /// @file Function.cpp
 /// @brief 函数实现
 /// @author zenglj (zenglj@live.com)
@@ -19,6 +19,7 @@
 
 #include "IRConstant.h"
 #include "Function.h"
+#include "ArrayType.h"
 
 /// @brief 指定函数名字、函数类型的构造函数
 /// @param _name 函数名称
@@ -91,7 +92,15 @@ void Function::toString(std::string & str)
 			str += ", ";
 		}
 
-		std::string param_str = param->getType()->toString() + param->getIRName();
+		std::string suffix;
+		if (param->getType()->isArrayType()) {
+			Instanceof(arrType, ArrayType *, param->getType());
+			if (arrType) {
+				suffix = arrType->getDeclareSuffix();
+			}
+		}
+
+		std::string param_str = param->getType()->toString() + param->getIRName() + suffix;
 
 		str += param_str;
 	}
@@ -104,7 +113,15 @@ void Function::toString(std::string & str)
 	for (auto & var: this->varsVector) {
 
 		// 局部变量和临时变量需要输出declare语句
-		str += "\tdeclare " + var->getType()->toString() + " " + var->getIRName();
+		std::string suffix;
+		if (var->getType()->isArrayType()) {
+			Instanceof(arrType, ArrayType *, var->getType());
+			if (arrType) {
+				suffix = arrType->getDeclareSuffix();
+			}
+		}
+
+		str += "\tdeclare " + var->getType()->toString() + " " + var->getIRName() + suffix;
 
 		std::string extraStr;
 		std::string realName = var->getName();
