@@ -43,9 +43,9 @@ CodeGeneratorArm32::~CodeGeneratorArm32()
 /// @brief 产生汇编头部分
 void CodeGeneratorArm32::genHeader()
 {
-	fprintf(fp, "%s\n", ".arch armv7ve");
+	fprintf(fp, "%s\n", ".syntax unified");
+	fprintf(fp, "%s\n", ".arch armv7-a");
 	fprintf(fp, "%s\n", ".arm");
-	fprintf(fp, "%s\n", ".fpu vfpv4");
 }
 
 /// @brief 全局变量Section，主要包含初始化的和未初始化过的

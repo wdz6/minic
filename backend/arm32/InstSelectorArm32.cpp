@@ -335,120 +335,52 @@ void InstSelectorArm32::translate_mul_int32(Instruction * inst)
 /// @param inst IR指令
 void InstSelectorArm32::translate_div_int32(Instruction * inst)
 {
-    Value * result = inst;
-    Value * arg1 = inst->getOperand(0);
-    Value * arg2 = inst->getOperand(1);
+	Value * result = inst;
+	Value * arg1 = inst->getOperand(0);
+	Value * arg2 = inst->getOperand(1);
 
-    int32_t arg1_reg_no = arg1->getRegId();
-    int32_t arg2_reg_no = arg2->getRegId();
-    int32_t result_reg_no = inst->getRegId();
-    int32_t load_result_reg_no, load_arg1_reg_no, load_arg2_reg_no;
+	simpleRegisterAllocator.Allocate(0);
+	simpleRegisterAllocator.Allocate(1);
 
-    // 看arg1是否是寄存器，若是则寄存器寻址，否则要load变量到寄存器中
-    if (arg1_reg_no == -1) {
-        load_arg1_reg_no = simpleRegisterAllocator.Allocate(arg1);
-        iloc.load_var(load_arg1_reg_no, arg1);
-    } else {
-        load_arg1_reg_no = arg1_reg_no;
-    }
+	iloc.load_var(0, arg1);
+	iloc.load_var(1, arg2);
 
-    // 看arg2是否是寄存器，若是则寄存器寻址，否则要load变量到寄存器中
-    if (arg2_reg_no == -1) {
-        load_arg2_reg_no = simpleRegisterAllocator.Allocate(arg2);
-        iloc.load_var(load_arg2_reg_no, arg2);
-    } else {
-        load_arg2_reg_no = arg2_reg_no;
-    }
+	iloc.call_fun("__aeabi_idiv");
 
-    // 看结果变量是否是寄存器，若不是则需要分配一个新的寄存器来保存运算的结果
-    if (result_reg_no == -1) {
-        load_result_reg_no = simpleRegisterAllocator.Allocate(result);
-    } else {
-        load_result_reg_no = result_reg_no;
-    }
+	iloc.store_var(0, result, ARM32_TMP_REG_NO);
 
-    // sdiv arg1, arg2 -> result
-    iloc.inst(
-        "sdiv",
-        PlatformArm32::regName[load_result_reg_no],
-        PlatformArm32::regName[load_arg1_reg_no],
-        PlatformArm32::regName[load_arg2_reg_no]);
+	simpleRegisterAllocator.free(0);
+	simpleRegisterAllocator.free(1);
 
-    // 结果不是寄存器，则需要把rs_reg_name保存到结果变量中
-    if (result_reg_no == -1) {
-        iloc.store_var(load_result_reg_no, result, ARM32_TMP_REG_NO);
-    }
-
-    // 释放寄存器
-    simpleRegisterAllocator.free(arg1);
-    simpleRegisterAllocator.free(arg2);
-    simpleRegisterAllocator.free(result);
+	simpleRegisterAllocator.free(arg1);
+	simpleRegisterAllocator.free(arg2);
+	simpleRegisterAllocator.free(result);
 }
 
 /// @brief 整数求余指令翻译成ARM32汇编
 /// @param inst IR指令
 void InstSelectorArm32::translate_mod_int32(Instruction * inst)
 {
-    Value * result = inst;
-    Value * arg1 = inst->getOperand(0); // a
-    Value * arg2 = inst->getOperand(1); // b
+	Value * result = inst;
+	Value * arg1 = inst->getOperand(0);
+	Value * arg2 = inst->getOperand(1);
 
-    int32_t arg1_reg_no = arg1->getRegId();
-    int32_t arg2_reg_no = arg2->getRegId();
-    int32_t result_reg_no = inst->getRegId();
-    int32_t load_result_reg_no, load_arg1_reg_no, load_arg2_reg_no;
+	simpleRegisterAllocator.Allocate(0);
+	simpleRegisterAllocator.Allocate(1);
 
-    // 看arg1是否是寄存器，若是则寄存器寻址，否则要load变量到寄存器中
-    if (arg1_reg_no == -1) {
-        load_arg1_reg_no = simpleRegisterAllocator.Allocate(arg1);
-        iloc.load_var(load_arg1_reg_no, arg1);
-    } else {
-        load_arg1_reg_no = arg1_reg_no;
-    }
+	iloc.load_var(0, arg1);
+	iloc.load_var(1, arg2);
 
-    // 看arg2是否是寄存器，若是则寄存器寻址，否则要load变量到寄存器中
-    if (arg2_reg_no == -1) {
-        load_arg2_reg_no = simpleRegisterAllocator.Allocate(arg2);
-        iloc.load_var(load_arg2_reg_no, arg2);
-    } else {
-        load_arg2_reg_no = arg2_reg_no;
-    }
+	iloc.call_fun("__aeabi_idivmod");
 
-    // 看结果变量是否是寄存器，若不是则需要分配一个新的寄存器来保存运算的结果
-    if (result_reg_no == -1) {
-        load_result_reg_no = simpleRegisterAllocator.Allocate(result);
-    } else {
-        load_result_reg_no = result_reg_no;
-    }
+	iloc.store_var(1, result, ARM32_TMP_REG_NO);
 
-    // Allocate a temporary register for the result of division (a / b)
-    int32_t temp_div_reg_no = simpleRegisterAllocator.Allocate();
+	simpleRegisterAllocator.free(0);
+	simpleRegisterAllocator.free(1);
 
-    // sdiv temp_div_reg_no, arg1, arg2  (temp_div_reg_no = a / b)
-    iloc.inst(
-        "sdiv",
-        PlatformArm32::regName[temp_div_reg_no],
-        PlatformArm32::regName[load_arg1_reg_no],
-        PlatformArm32::regName[load_arg2_reg_no]);
-
-    // mls result_reg_no, arg2, temp_div_reg_no, arg1 (result_reg_no = arg1 - (arg2 * temp_div_reg_no))
-    iloc.inst(
-        "mls",
-        PlatformArm32::regName[load_result_reg_no],
-        PlatformArm32::regName[load_arg2_reg_no],
-        PlatformArm32::regName[temp_div_reg_no],
-        PlatformArm32::regName[load_arg1_reg_no]);
-
-    // 结果不是寄存器，则需要把rs_reg_name保存到结果变量中
-    if (result_reg_no == -1) {
-        iloc.store_var(load_result_reg_no, result, ARM32_TMP_REG_NO);
-    }
-
-    // 释放寄存器
-    simpleRegisterAllocator.free(arg1);
-    simpleRegisterAllocator.free(arg2);
-    simpleRegisterAllocator.free(result);
-    simpleRegisterAllocator.free(temp_div_reg_no); // Free the temporary register for division result
+	simpleRegisterAllocator.free(arg1);
+	simpleRegisterAllocator.free(arg2);
+	simpleRegisterAllocator.free(result);
 }
 
 /// @brief 比较操作指令翻译成ARM32汇编（通用）
