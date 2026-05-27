@@ -197,11 +197,10 @@ void CodeGeneratorArm32::registerAllocation(Function * func)
 	// 至少有FP和LX寄存器需要保护
 	std::vector<int32_t> & protectedRegNo = func->getProtectedReg();
 	protectedRegNo.clear();
+	protectedRegNo.push_back(4);
 	protectedRegNo.push_back(ARM32_TMP_REG_NO);
 	protectedRegNo.push_back(ARM32_FP_REG_NO);
-	if (func->getExistFuncCall()) {
-		protectedRegNo.push_back(ARM32_LX_REG_NO);
-	}
+	protectedRegNo.push_back(ARM32_LX_REG_NO);
 
 	// 调整函数调用指令，主要是前四个寄存器传值，后面用栈传递
 	// 为了更好的进行寄存器分配，可以进行对函数调用的指令进行预处理
@@ -438,8 +437,7 @@ void CodeGeneratorArm32::stackAlloc(Function * func)
 		sp_esp += (maxFuncCallArgCnt - 4) * 4;
 	}
 
-	// 只有int类型时可以4字节对齐，支持浮点或者向量运算时要16字节对齐
-	// sp_esp = (sp_esp + 15) & ~15;
+	sp_esp = (sp_esp + 7) & ~7;
 
 	// 设置函数的最大栈帧深度，没有考虑寄存器保护的空间大小
 	func->setMaxDep(sp_esp);
