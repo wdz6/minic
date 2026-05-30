@@ -659,6 +659,11 @@ std::any MiniCCSTVisitor::visitVarDecl(MiniCParser::VarDeclContext * ctx)
 		// 创建变量定义节点
 		ast_node * decl_node = ast_node::New(ast_operator_type::AST_OP_VAR_DECL, type_node, id_node);
 
+		if (varCtx->expr()) {
+			auto initNode = std::any_cast<ast_node *>(visitExpr(varCtx->expr()));
+			(void) decl_node->insert_son_node(initNode);
+		}
+
 		// 插入到变量声明语句
 		(void) stmt_node->insert_son_node(decl_node);
 	}

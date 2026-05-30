@@ -313,6 +313,43 @@ void Module::renameIR()
 	}
 }
 
+void Module::optimizeIR()
+{
+	for (auto func: funcVector) {
+		if (!func->isBuiltin()) {
+			func->optimizeCFG();
+		}
+	}
+}
+
+void Module::outputCFG(const std::string & filePath)
+{
+	size_t nonBuiltinCount = 0;
+	for (auto func: funcVector) {
+		if (!func->isBuiltin()) {
+			nonBuiltinCount++;
+		}
+	}
+
+	for (auto func: funcVector) {
+		if (func->isBuiltin()) {
+			continue;
+		}
+
+		std::string outPath = filePath;
+		if (nonBuiltinCount > 1) {
+			std::string::size_type pos = filePath.find_last_of('.');
+			if (pos == std::string::npos) {
+				outPath = filePath + "_" + func->getName() + ".png";
+			} else {
+				outPath = filePath.substr(0, pos) + "_" + func->getName() + filePath.substr(pos);
+			}
+		}
+
+		func->outputCFG(outPath);
+	}
+}
+
 /// @brief 文本输出线性IR指令
 /// @param filePath 输出文件路径
 void Module::outputIR(const std::string & filePath)

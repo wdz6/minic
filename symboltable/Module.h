@@ -134,6 +134,10 @@ public:
 	///
 	void renameIR();
 
+	void optimizeIR();
+
+	void outputCFG(const std::string & filePath);
+
 protected:
 	/// @brief 根据整数值获取当前符号
 	/// \param name 变量名

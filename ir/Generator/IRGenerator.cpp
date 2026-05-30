@@ -744,6 +744,8 @@ bool IRGenerator::ir_declare_statment(ast_node * node)
 		if (!result) {
 			break;
 		}
+
+		node->blockInsts.addInst(child->blockInsts);
 	}
 
 	return result;
@@ -759,6 +761,20 @@ bool IRGenerator::ir_variable_declare(ast_node * node)
 	// TODO 这里可强化类型等检查
 
 	node->val = module->newVarValue(node->sons[0]->type, node->sons[1]->name);
+
+	if (node->sons.size() >= 3) {
+		Function * currentFunc = module->getCurrentFunction();
+		if (!currentFunc) {
+			return true;
+		}
+
+		auto initAst = ir_visit_ast_node(node->sons[2]);
+		if (!initAst) {
+			return false;
+		}
+		node->blockInsts.addInst(initAst->blockInsts);
+		node->blockInsts.addInst(new MoveInstruction(currentFunc, node->val, initAst->val));
+	}
 
 	return true;
 }

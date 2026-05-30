@@ -52,6 +52,16 @@ public:
 	///
 	[[nodiscard]] LabelInstruction * getFalseTarget() const;
 
+	void setTrueTarget(LabelInstruction * _target)
+	{
+		trueTarget = _target;
+	}
+
+	void setFalseTarget(LabelInstruction * _target)
+	{
+		falseTarget = _target;
+	}
+
 private:
 	///
 	/// @brief 条件为真时的跳转目标

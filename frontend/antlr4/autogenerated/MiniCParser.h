@@ -235,6 +235,8 @@ public:
     antlr4::tree::TerminalNode *T_ID();
     std::vector<antlr4::tree::TerminalNode *> T_DIGIT();
     antlr4::tree::TerminalNode* T_DIGIT(size_t i);
+    antlr4::tree::TerminalNode *T_ASSIGN();
+    ExprContext *expr();
 
 
     virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;

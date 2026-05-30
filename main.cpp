@@ -39,6 +39,8 @@ static bool gShowHelp = false;
 ///
 static bool gShowAST = false;
 
+static bool gShowCFG = false;
+
 ///
 /// @brief 产生线性IR，线性IR，默认输出
 ///
@@ -91,6 +93,7 @@ static struct option long_options[] = {
 	{"output", required_argument, nullptr, 'o'},
 	{"symbol", no_argument, nullptr, 'S'},
 	{"ast", no_argument, nullptr, 'T'},
+	{"cfg", no_argument, nullptr, 'F'},
 	{"ir", no_argument, nullptr, 'I'},
 	{"antlr4", no_argument, nullptr, 'A'},
 	{"recursive-descent", no_argument, nullptr, 'D'},
@@ -103,13 +106,14 @@ static struct option long_options[] = {
 /// @param exeName
 static void showHelp(const std::string & exeName)
 {
-	std::cout << exeName + " -S [--symbol] [-A | --antlr4 | -D | --recursive-descent] [-T | --ast | -I | --ir] [-o "
+	std::cout << exeName + " -S [--symbol] [-A | --antlr4 | -D | --recursive-descent] [-T | --ast | -F | --cfg | -I | --ir] [-o "
 						   "output | --output=output] source\n";
 	std::cout << "Options:\n";
 	std::cout << "  -h, --help                 Show this help message\n";
 	std::cout << "  -o, --output=FILE          Specify output file\n";
 	std::cout << "  -S, --symbol               Show symbol information\n";
 	std::cout << "  -T, --ast                  Output abstract syntax tree\n";
+	std::cout << "  -F, --cfg                  Output control flow graph\n";
 	std::cout << "  -I, --ir                   Output intermediate representation\n";
 	std::cout << "  -A, --antlr4               Use Antlr4 for lexical and syntax analysis\n";
 	std::cout << "  -D, --recursive-descent    Use recursive descent parsing\n";
@@ -134,7 +138,7 @@ static int ArgsAnalysis(int argc, char * argv[])
 	// -O要求必须带有附加整数，指明优化的级别
 	// -t要求必须带有目标CPU，指明目标CPU的汇编
 	// -c选项在输出汇编时有效，附带输出IR指令内容
-	const char options[] = "ho:STIADO:t:c";
+	const char options[] = "ho:STFIADO:t:c";
 	int option_index = 0;
 
 	opterr = 1;
@@ -153,6 +157,9 @@ lb_check:
 				break;
 			case 'T':
 				gShowAST = true;
+				break;
+			case 'F':
+				gShowCFG = true;
 				break;
 			case 'I':
 				// 产生中间IR
@@ -218,7 +225,7 @@ lb_check:
 		return -1;
 	}
 
-	int flag = (int) gShowLineIR + (int) gShowAST;
+	int flag = (int) gShowLineIR + (int) gShowAST + (int) gShowCFG;
 
 	if (0 == flag) {
 		// 没有指定，则输出汇编指令
@@ -234,6 +241,8 @@ lb_check:
 		// 默认文件名
 		if (gShowAST) {
 			gOutputFile = "output.png";
+		} else if (gShowCFG) {
+			gOutputFile = "cfg.png";
 		} else if (gShowLineIR) {
 			gOutputFile = "output.ir";
 		} else {
@@ -317,7 +326,7 @@ static int compile(std::string inputFile, std::string outputFile)
 		// 都需要遍历AST转换成线性IR指令
 
 		// 符号表，保存所有的变量以及函数等信息
-		Module * module = new Module(inputFile);
+		module = new Module(inputFile);
 
 		// 遍历抽象语法树产生线性IR，相关信息保存到符号表中
 		IRGenerator ast2IR(astRoot, module);
@@ -332,6 +341,15 @@ static int compile(std::string inputFile, std::string outputFile)
 
 		// 清理抽象语法树
 		ast_node::Delete(astRoot);
+
+		if (gShowCFG) {
+			module->renameIR();
+			module->outputCFG(outputFile);
+			result = 0;
+			break;
+		}
+
+		module->optimizeIR();
 
 		if (gShowLineIR) {
 

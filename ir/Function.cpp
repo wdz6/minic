@@ -15,11 +15,25 @@
 ///
 
 #include <cstdlib>
+#include <algorithm>
+#include <queue>
+#include <sstream>
 #include <string>
+#include <unordered_map>
+#include <unordered_set>
+#include <vector>
 
 #include "IRConstant.h"
 #include "Function.h"
 #include "ArrayType.h"
+#include "ConstInt.h"
+#include "Instructions/CondGotoInstruction.h"
+#include "Instructions/GotoInstruction.h"
+#include "Instructions/LabelInstruction.h"
+
+#ifdef USE_GRAPHVIZ
+#include <gvc.h>
+#endif
 
 /// @brief 指定函数名字、函数类型的构造函数
 /// @param _name 函数名称
@@ -349,4 +363,523 @@ void Function::realArgCountInc()
 void Function::realArgCountReset()
 {
 	this->realArgCount = 0;
+}
+
+namespace {
+
+struct CFGBlock {
+	size_t id = 0;
+	size_t begin = 0;
+	size_t end = 0;
+	LabelInstruction * label = nullptr;
+	std::vector<size_t> preds;
+	std::vector<size_t> succs;
+};
+
+static bool isTerminator(Instruction * inst)
+{
+	auto op = inst->getOp();
+	return op == IRInstOperator::IRINST_OP_GOTO || op == IRInstOperator::IRINST_OP_COND_GOTO || op == IRInstOperator::IRINST_OP_EXIT;
+}
+
+static void clearAndDeleteInst(Instruction * inst)
+{
+	if (!inst) {
+		return;
+	}
+	inst->clearOperands();
+	delete inst;
+}
+
+static void buildCFG(
+	const std::vector<Instruction *> & insts,
+	std::vector<CFGBlock> & blocks,
+	std::unordered_map<LabelInstruction *, size_t> & labelToBlock)
+{
+	blocks.clear();
+	labelToBlock.clear();
+
+	if (insts.empty()) {
+		return;
+	}
+
+	std::unordered_map<const Instruction *, size_t> instIndex;
+	instIndex.reserve(insts.size());
+	for (size_t i = 0; i < insts.size(); i++) {
+		instIndex.emplace(insts[i], i);
+	}
+
+	std::unordered_set<size_t> leaders;
+	leaders.reserve(insts.size());
+	leaders.insert(0);
+
+	for (size_t i = 0; i < insts.size(); i++) {
+		Instruction * inst = insts[i];
+
+		if (inst->getOp() == IRInstOperator::IRINST_OP_LABEL) {
+			leaders.insert(i);
+		}
+
+		if (auto * go = dynamic_cast<GotoInstruction *>(inst)) {
+			auto it = instIndex.find(go->getTarget());
+			if (it != instIndex.end()) {
+				leaders.insert(it->second);
+			}
+			if (i + 1 < insts.size()) {
+				leaders.insert(i + 1);
+			}
+			continue;
+		}
+
+		if (auto * br = dynamic_cast<CondGotoInstruction *>(inst)) {
+			auto itT = instIndex.find(br->getTrueTarget());
+			if (itT != instIndex.end()) {
+				leaders.insert(itT->second);
+			}
+			auto itF = instIndex.find(br->getFalseTarget());
+			if (itF != instIndex.end()) {
+				leaders.insert(itF->second);
+			}
+			if (i + 1 < insts.size()) {
+				leaders.insert(i + 1);
+			}
+			continue;
+		}
+
+		if (inst->getOp() == IRInstOperator::IRINST_OP_EXIT) {
+			if (i + 1 < insts.size()) {
+				leaders.insert(i + 1);
+			}
+		}
+	}
+
+	std::vector<size_t> leaderList;
+	leaderList.reserve(leaders.size());
+	for (auto idx: leaders) {
+		leaderList.push_back(idx);
+	}
+	std::sort(leaderList.begin(), leaderList.end());
+
+	for (size_t bi = 0; bi < leaderList.size(); bi++) {
+		size_t begin = leaderList[bi];
+		size_t end = (bi + 1 < leaderList.size()) ? (leaderList[bi + 1] - 1) : (insts.size() - 1);
+
+		CFGBlock b;
+		b.id = blocks.size();
+		b.begin = begin;
+		b.end = end;
+		b.label = dynamic_cast<LabelInstruction *>(insts[begin]);
+		blocks.push_back(b);
+	}
+
+	for (auto & b: blocks) {
+		if (b.label) {
+			labelToBlock[b.label] = b.id;
+		}
+	}
+
+	for (size_t i = 0; i < blocks.size(); i++) {
+		auto & b = blocks[i];
+		Instruction * tail = insts[b.end];
+
+		if (auto * go = dynamic_cast<GotoInstruction *>(tail)) {
+			auto it = labelToBlock.find(go->getTarget());
+			if (it != labelToBlock.end()) {
+				b.succs.push_back(it->second);
+				blocks[it->second].preds.push_back(b.id);
+			}
+			continue;
+		}
+
+		if (auto * br = dynamic_cast<CondGotoInstruction *>(tail)) {
+			auto itT = labelToBlock.find(br->getTrueTarget());
+			if (itT != labelToBlock.end()) {
+				b.succs.push_back(itT->second);
+				blocks[itT->second].preds.push_back(b.id);
+			}
+			auto itF = labelToBlock.find(br->getFalseTarget());
+			if (itF != labelToBlock.end()) {
+				b.succs.push_back(itF->second);
+				blocks[itF->second].preds.push_back(b.id);
+			}
+			continue;
+		}
+
+		if (tail->getOp() == IRInstOperator::IRINST_OP_EXIT) {
+			continue;
+		}
+
+		if (i + 1 < blocks.size()) {
+			b.succs.push_back(blocks[i + 1].id);
+			blocks[i + 1].preds.push_back(b.id);
+		}
+	}
+}
+
+static std::unordered_map<LabelInstruction *, int> buildLabelRefCounts(const std::vector<Instruction *> & insts)
+{
+	std::unordered_map<LabelInstruction *, int> ref;
+	for (auto * inst: insts) {
+		if (auto * go = dynamic_cast<GotoInstruction *>(inst)) {
+			ref[go->getTarget()]++;
+		} else if (auto * br = dynamic_cast<CondGotoInstruction *>(inst)) {
+			ref[br->getTrueTarget()]++;
+			ref[br->getFalseTarget()]++;
+		}
+	}
+	return ref;
+}
+
+static LabelInstruction * resolveRedirect(
+	LabelInstruction * label,
+	const std::unordered_map<LabelInstruction *, LabelInstruction *> & redirect)
+{
+	auto it = redirect.find(label);
+	std::unordered_set<LabelInstruction *> seen;
+	while (it != redirect.end()) {
+		if (!seen.insert(label).second) {
+			break;
+		}
+		label = it->second;
+		it = redirect.find(label);
+	}
+	return label;
+}
+
+static bool isUnusedLabel(const LabelInstruction * label, const std::unordered_map<LabelInstruction *, int> & ref)
+{
+	auto it = ref.find(const_cast<LabelInstruction *>(label));
+	return it == ref.end() || it->second == 0;
+}
+
+} // namespace
+
+void Function::optimizeCFG()
+{
+	if (isBuiltin()) {
+		return;
+	}
+
+	auto & insts = getInterCode().getInsts();
+
+	if (insts.empty()) {
+		return;
+	}
+
+	for (size_t i = 0; i < insts.size(); i++) {
+		auto * br = dynamic_cast<CondGotoInstruction *>(insts[i]);
+		if (!br) {
+			continue;
+		}
+
+		auto * cond = br->getOperand(0);
+		auto * constCond = dynamic_cast<ConstInt *>(cond);
+		if (!constCond) {
+			continue;
+		}
+
+		bool isTrue = constCond->getVal() != 0;
+		LabelInstruction * target = isTrue ? br->getTrueTarget() : br->getFalseTarget();
+		Instruction * newGo = new GotoInstruction(this, target);
+		Instruction * old = insts[i];
+		insts[i] = newGo;
+		clearAndDeleteInst(old);
+	}
+
+	{
+		std::vector<CFGBlock> blocks;
+		std::unordered_map<LabelInstruction *, size_t> labelToBlock;
+		buildCFG(insts, blocks, labelToBlock);
+
+		if (!blocks.empty()) {
+			std::vector<char> reachable(blocks.size(), 0);
+			std::queue<size_t> q;
+			reachable[0] = 1;
+			q.push(0);
+
+			while (!q.empty()) {
+				size_t b = q.front();
+				q.pop();
+				for (auto s: blocks[b].succs) {
+					if (!reachable[s]) {
+						reachable[s] = 1;
+						q.push(s);
+					}
+				}
+			}
+
+			std::vector<Instruction *> newInsts;
+			newInsts.reserve(insts.size());
+
+			for (auto & b: blocks) {
+				if (reachable[b.id]) {
+					for (size_t i = b.begin; i <= b.end; i++) {
+						newInsts.push_back(insts[i]);
+					}
+				} else {
+					for (size_t i = b.begin; i <= b.end; i++) {
+						clearAndDeleteInst(insts[i]);
+					}
+				}
+			}
+
+			insts.swap(newInsts);
+		}
+	}
+
+	{
+		std::vector<CFGBlock> blocks;
+		std::unordered_map<LabelInstruction *, size_t> labelToBlock;
+		buildCFG(insts, blocks, labelToBlock);
+
+		std::unordered_map<LabelInstruction *, LabelInstruction *> redirect;
+		for (auto & b: blocks) {
+			if (b.begin + 1 != b.end) {
+				continue;
+			}
+			auto * label = dynamic_cast<LabelInstruction *>(insts[b.begin]);
+			auto * go = dynamic_cast<GotoInstruction *>(insts[b.begin + 1]);
+			if (!label || !go) {
+				continue;
+			}
+			redirect[label] = go->getTarget();
+		}
+
+		if (!redirect.empty()) {
+			for (auto * inst: insts) {
+				if (auto * go = dynamic_cast<GotoInstruction *>(inst)) {
+					auto * tgt = go->getTarget();
+					auto * newT = resolveRedirect(tgt, redirect);
+					if (newT != tgt) {
+						go->setTarget(newT);
+					}
+				} else if (auto * br = dynamic_cast<CondGotoInstruction *>(inst)) {
+					auto * t = br->getTrueTarget();
+					auto * f = br->getFalseTarget();
+					auto * newT = resolveRedirect(t, redirect);
+					auto * newF = resolveRedirect(f, redirect);
+					if (newT != t) {
+						br->setTrueTarget(newT);
+					}
+					if (newF != f) {
+						br->setFalseTarget(newF);
+					}
+				}
+			}
+
+			std::vector<Instruction *> newInsts;
+			newInsts.reserve(insts.size());
+			for (size_t i = 0; i < insts.size(); i++) {
+				auto * label = dynamic_cast<LabelInstruction *>(insts[i]);
+				if (label && (i + 1 < insts.size())) {
+					auto it = redirect.find(label);
+					if (it != redirect.end()) {
+						auto * go = dynamic_cast<GotoInstruction *>(insts[i + 1]);
+						if (go) {
+							clearAndDeleteInst(insts[i]);
+							clearAndDeleteInst(insts[i + 1]);
+							i++;
+							continue;
+						}
+					}
+				}
+				newInsts.push_back(insts[i]);
+			}
+			insts.swap(newInsts);
+		}
+	}
+
+	for (int iter = 0; iter < 3; iter++) {
+		auto ref = buildLabelRefCounts(insts);
+
+		{
+			std::vector<CFGBlock> blocks;
+			std::unordered_map<LabelInstruction *, size_t> labelToBlock;
+			buildCFG(insts, blocks, labelToBlock);
+
+			std::unordered_set<LabelInstruction *> removeLabels;
+			for (auto & b: blocks) {
+				if (b.end == b.begin) {
+					auto * label = dynamic_cast<LabelInstruction *>(insts[b.begin]);
+					if (label && isUnusedLabel(label, ref)) {
+						removeLabels.insert(label);
+					}
+				}
+			}
+
+			if (!removeLabels.empty()) {
+				std::vector<Instruction *> newInsts;
+				newInsts.reserve(insts.size());
+				for (auto * inst: insts) {
+					auto * label = dynamic_cast<LabelInstruction *>(inst);
+					if (label && removeLabels.count(label)) {
+						clearAndDeleteInst(inst);
+						continue;
+					}
+					newInsts.push_back(inst);
+				}
+				insts.swap(newInsts);
+			}
+		}
+
+		ref = buildLabelRefCounts(insts);
+		{
+			std::vector<Instruction *> newInsts;
+			newInsts.reserve(insts.size());
+
+			for (size_t i = 0; i < insts.size(); i++) {
+				auto * go = dynamic_cast<GotoInstruction *>(insts[i]);
+				if (!go) {
+					newInsts.push_back(insts[i]);
+					continue;
+				}
+
+				if (i + 1 >= insts.size()) {
+					newInsts.push_back(insts[i]);
+					continue;
+				}
+
+				auto * nextLabel = dynamic_cast<LabelInstruction *>(insts[i + 1]);
+				if (!nextLabel) {
+					newInsts.push_back(insts[i]);
+					continue;
+				}
+
+				if (go->getTarget() != nextLabel) {
+					newInsts.push_back(insts[i]);
+					continue;
+				}
+
+				auto it = ref.find(nextLabel);
+				if (it != ref.end() && it->second == 1) {
+					clearAndDeleteInst(insts[i]);
+					continue;
+				}
+
+				newInsts.push_back(insts[i]);
+			}
+
+			insts.swap(newInsts);
+		}
+
+		ref = buildLabelRefCounts(insts);
+		{
+			std::vector<Instruction *> newInsts;
+			newInsts.reserve(insts.size());
+			for (auto * inst: insts) {
+				auto * label = dynamic_cast<LabelInstruction *>(inst);
+				if (label && isUnusedLabel(label, ref)) {
+					clearAndDeleteInst(inst);
+					continue;
+				}
+				newInsts.push_back(inst);
+			}
+			insts.swap(newInsts);
+		}
+	}
+}
+
+void Function::outputCFG(const std::string & filePath)
+{
+#ifdef USE_GRAPHVIZ
+	if (isBuiltin()) {
+		return;
+	}
+
+	auto & insts = getInterCode().getInsts();
+	std::vector<CFGBlock> blocks;
+	std::unordered_map<LabelInstruction *, size_t> labelToBlock;
+	buildCFG(insts, blocks, labelToBlock);
+
+	GVC_t * gv = gvContext();
+	Agraph_t * g = agopen((char *) "cfg", Agdirected, nullptr);
+	agsafeset(g, (char *) "dpi", (char *) "600", (char *) "");
+	agsafeset(g, (char *) "rankdir", (char *) "TB", (char *) "");
+
+	std::vector<Agnode_t *> nodes;
+	nodes.resize(blocks.size(), nullptr);
+
+	for (auto & b: blocks) {
+		std::string nodeName = "BB" + std::to_string(b.id);
+		Agnode_t * n = agnode(g, (char *) nodeName.c_str(), 1);
+		nodes[b.id] = n;
+		agsafeset(n, (char *) "shape", (char *) "record", (char *) "");
+		agsafeset(n, (char *) "fontname", (char *) "SimSun", (char *) "");
+
+		std::ostringstream oss;
+		oss << "{BB" << b.id;
+		if (b.label && !b.label->getIRName().empty()) {
+			oss << " (" << b.label->getIRName() << ")";
+		}
+		oss << "|";
+
+		for (size_t i = b.begin; i <= b.end; i++) {
+			std::string s;
+			insts[i]->toString(s);
+			if (!s.empty()) {
+				for (char & ch: s) {
+					if (ch == '{' || ch == '}' || ch == '|' || ch == '<' || ch == '>') {
+						ch = '_';
+					}
+				}
+				oss << s << "\\l";
+			}
+		}
+		oss << "}";
+
+		std::string label = oss.str();
+		agsafeset(n, (char *) "label", (char *) label.c_str(), (char *) "");
+	}
+
+	for (auto & b: blocks) {
+		Instruction * tail = insts[b.end];
+		size_t trueSucc = (size_t) -1;
+		size_t falseSucc = (size_t) -1;
+
+		if (auto * br = dynamic_cast<CondGotoInstruction *>(tail)) {
+			auto itT = labelToBlock.find(br->getTrueTarget());
+			if (itT != labelToBlock.end()) {
+				trueSucc = itT->second;
+			}
+			auto itF = labelToBlock.find(br->getFalseTarget());
+			if (itF != labelToBlock.end()) {
+				falseSucc = itF->second;
+			}
+		}
+
+		for (auto s: b.succs) {
+			if (b.id < nodes.size() && s < nodes.size() && nodes[b.id] && nodes[s]) {
+				Agedge_t * e = agedge(g, nodes[b.id], nodes[s], (char *) nullptr, 1);
+				if (e) {
+					if (dynamic_cast<GotoInstruction *>(tail)) {
+						agsafeset(e, (char *) "label", (char *) "jmp", (char *) "");
+					} else if (dynamic_cast<CondGotoInstruction *>(tail)) {
+						if (s == trueSucc) {
+							agsafeset(e, (char *) "label", (char *) "T", (char *) "");
+						} else if (s == falseSucc) {
+							agsafeset(e, (char *) "label", (char *) "F", (char *) "");
+						}
+					}
+				}
+			}
+		}
+	}
+
+	gvLayout(gv, g, "dot");
+
+	std::string fileExtName;
+	std::string::size_type pos = filePath.find_last_of('.');
+	if (pos == std::string::npos) {
+		fileExtName = "png";
+	} else {
+		fileExtName = filePath.substr(pos + 1);
+	}
+
+	gvRenderFilename(gv, g, fileExtName.c_str(), filePath.c_str());
+	gvFreeLayout(gv, g);
+	agclose(g);
+	gvFreeContext(gv);
+#else
+	(void) filePath;
+#endif
 }

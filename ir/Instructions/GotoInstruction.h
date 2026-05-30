@@ -43,6 +43,11 @@ public:
 	///
 	[[nodiscard]] LabelInstruction * getTarget() const;
 
+	void setTarget(LabelInstruction * _target)
+	{
+		target = _target;
+	}
+
 private:
 	///
 	/// @brief 跳转到的目标Label指令

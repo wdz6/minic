@@ -1,4 +1,4 @@
-﻿///
+///
 /// @file Function.cpp
 /// @brief 函数头文件
 /// @author zenglj (zenglj@live.com)
@@ -153,6 +153,10 @@ public:
 	/// @brief 函数内的Value重命名，用于IR指令的输出
 	///
 	void renameIR();
+
+	void optimizeCFG();
+
+	void outputCFG(const std::string & filePath);
 
 	///
 	/// @brief 获取统计的ARG指令的个数
