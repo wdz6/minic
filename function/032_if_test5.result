@@ -1,7 +1,0 @@
-line 7:7 mismatched input '=' expecting ')'
-line 7:11 mismatched input ')' expecting ';'
-line 8:10 mismatched input '=' expecting ')'
-line 8:15 mismatched input ')' expecting ';'
-line 12:6 no viable alternative at input 'elsea'
-terminate called after throwing an instance of 'std::bad_any_cast'
-  what():  bad any_cast

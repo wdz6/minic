@@ -172,6 +172,11 @@ protected:
 	/// @return 翻译是否成功，true：成功，false：失败
 	bool ir_while(ast_node * node);
 
+	/// @brief for语句AST节点翻译成线性中间IR
+	/// @param node AST节点
+	/// @return 翻译是否成功，true：成功，false：失败
+	bool ir_for(ast_node * node);
+
 	/// @brief break语句AST节点翻译成线性中间IR
 	/// @param node AST节点
 	/// @return 翻译是否成功，true：成功，false：失败
@@ -181,6 +186,20 @@ protected:
 	/// @param node AST节点
 	/// @return 翻译是否成功，true：成功，false：失败
 	bool ir_continue(ast_node * node);
+
+	/// @brief ++i AST节点翻译成线性中间IR
+	bool ir_pre_inc(ast_node * node);
+
+	/// @brief --i AST节点翻译成线性中间IR
+	bool ir_pre_dec(ast_node * node);
+
+	/// @brief i++ AST节点翻译成线性中间IR
+	bool ir_post_inc(ast_node * node);
+
+	/// @brief i-- AST节点翻译成线性中间IR
+	bool ir_post_dec(ast_node * node);
+
+	bool ir_inc_dec(ast_node * node, bool isInc, bool isPrefix);
 
 	/// @brief 未知节点类型的节点处理
 	/// @param node AST节点

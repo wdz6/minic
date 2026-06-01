@@ -1,7 +1,0 @@
-line 5:6 token recognition error at: '>'
-line 5:7 extraneous input '0' expecting ')'
-line 5:10 missing ';' at '{'
-Entering IRGenerator::run()
-/mnt/e/exp/exp04-trae/ir/Generator/IRGenerator.cpp:693 函数(if)未定义或声明
-
-/mnt/e/exp/exp04-trae/main.cpp:328 中间IR生成错误

@@ -75,6 +75,10 @@ public:
     return visitChildren(ctx);
   }
 
+  virtual std::any visitForStatement(MiniCParser::ForStatementContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
   virtual std::any visitBreakStatement(MiniCParser::BreakStatementContext *ctx) override {
     return visitChildren(ctx);
   }
@@ -88,6 +92,26 @@ public:
   }
 
   virtual std::any visitExpressionStatement(MiniCParser::ExpressionStatementContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual std::any visitForInit(MiniCParser::ForInitContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual std::any visitForStep(MiniCParser::ForStepContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual std::any visitForInitDecl(MiniCParser::ForInitDeclContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual std::any visitForVarDef(MiniCParser::ForVarDefContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual std::any visitForAssignOrExpr(MiniCParser::ForAssignOrExprContext *ctx) override {
     return visitChildren(ctx);
   }
 
@@ -132,6 +156,14 @@ public:
   }
 
   virtual std::any visitUnaryNot(MiniCParser::UnaryNotContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual std::any visitUnaryPreInc(MiniCParser::UnaryPreIncContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual std::any visitUnaryPreDec(MiniCParser::UnaryPreDecContext *ctx) override {
     return visitChildren(ctx);
   }
 

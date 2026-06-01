@@ -49,6 +49,8 @@ public:
 
     virtual std::any visitWhileStatement(MiniCParser::WhileStatementContext *context) = 0;
 
+    virtual std::any visitForStatement(MiniCParser::ForStatementContext *context) = 0;
+
     virtual std::any visitBreakStatement(MiniCParser::BreakStatementContext *context) = 0;
 
     virtual std::any visitContinueStatement(MiniCParser::ContinueStatementContext *context) = 0;
@@ -56,6 +58,16 @@ public:
     virtual std::any visitBlockStatement(MiniCParser::BlockStatementContext *context) = 0;
 
     virtual std::any visitExpressionStatement(MiniCParser::ExpressionStatementContext *context) = 0;
+
+    virtual std::any visitForInit(MiniCParser::ForInitContext *context) = 0;
+
+    virtual std::any visitForStep(MiniCParser::ForStepContext *context) = 0;
+
+    virtual std::any visitForInitDecl(MiniCParser::ForInitDeclContext *context) = 0;
+
+    virtual std::any visitForVarDef(MiniCParser::ForVarDefContext *context) = 0;
+
+    virtual std::any visitForAssignOrExpr(MiniCParser::ForAssignOrExprContext *context) = 0;
 
     virtual std::any visitExpr(MiniCParser::ExprContext *context) = 0;
 
@@ -78,6 +90,10 @@ public:
     virtual std::any visitUnaryNegation(MiniCParser::UnaryNegationContext *context) = 0;
 
     virtual std::any visitUnaryNot(MiniCParser::UnaryNotContext *context) = 0;
+
+    virtual std::any visitUnaryPreInc(MiniCParser::UnaryPreIncContext *context) = 0;
+
+    virtual std::any visitUnaryPreDec(MiniCParser::UnaryPreDecContext *context) = 0;
 
     virtual std::any visitPrimaryExpression(MiniCParser::PrimaryExpressionContext *context) = 0;
 

@@ -13,12 +13,12 @@ class  MiniCLexer : public antlr4::Lexer {
 public:
   enum {
     T__0 = 1, T__1 = 2, T_L_PAREN = 3, T_R_PAREN = 4, T_SEMICOLON = 5, T_L_BRACE = 6, 
-    T_R_BRACE = 7, T_ASSIGN = 8, T_COMMA = 9, T_ADD = 10, T_SUB = 11, T_MUL = 12, 
-    T_DIV = 13, T_MOD = 14, T_LE = 15, T_GE = 16, T_EQ = 17, T_NE = 18, 
-    T_LT = 19, T_GT = 20, T_AND = 21, T_OR = 22, T_NOT = 23, T_RETURN = 24, 
-    T_IF = 25, T_ELSE = 26, T_WHILE = 27, T_BREAK = 28, T_CONTINUE = 29, 
-    T_INT = 30, T_VOID = 31, T_ID = 32, T_DIGIT = 33, WS = 34, LINE_COMMENT = 35, 
-    BLOCK_COMMENT = 36
+    T_R_BRACE = 7, T_ASSIGN = 8, T_COMMA = 9, T_INC = 10, T_DEC = 11, T_ADD = 12, 
+    T_SUB = 13, T_MUL = 14, T_DIV = 15, T_MOD = 16, T_LE = 17, T_GE = 18, 
+    T_EQ = 19, T_NE = 20, T_LT = 21, T_GT = 22, T_AND = 23, T_OR = 24, T_NOT = 25, 
+    T_RETURN = 26, T_IF = 27, T_ELSE = 28, T_WHILE = 29, T_FOR = 30, T_BREAK = 31, 
+    T_CONTINUE = 32, T_INT = 33, T_VOID = 34, T_ID = 35, T_DIGIT = 36, WS = 37, 
+    LINE_COMMENT = 38, BLOCK_COMMENT = 39
   };
 
   explicit MiniCLexer(antlr4::CharStream *input);

@@ -1,8 +1,0 @@
-line 11:6 mismatched input '=' expecting ')'
-line 11:9 token recognition error at: '&'
-line 11:10 token recognition error at: '&'
-line 11:12 token recognition error at: '!'
-line 11:15 mismatched input ')' expecting ';'
-line 14:6 no viable alternative at input 'else{'
-terminate called after throwing an instance of 'std::bad_any_cast'
-  what():  bad any_cast

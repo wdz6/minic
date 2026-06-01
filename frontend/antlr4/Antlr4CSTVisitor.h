@@ -242,6 +242,13 @@ protected:
 	std::any visitWhileStatement(MiniCParser::WhileStatementContext * ctx) override;
 
 	///
+	/// @brief 非终结符ForStatement的分析
+	/// @param ctx CST上下文
+	/// @return std::any AST的节点
+	///
+	std::any visitForStatement(MiniCParser::ForStatementContext * ctx) override;
+
+	///
 	/// @brief 非终结符BreakStatement的分析
 	/// @param ctx CST上下文
 	/// @return std::any AST的节点
@@ -254,4 +261,18 @@ protected:
 	/// @return std::any AST的节点
 	///
 	std::any visitContinueStatement(MiniCParser::ContinueStatementContext * ctx) override;
+
+	///
+	/// @brief 非终结符UnaryPreInc的分析
+	/// @param ctx CST上下文
+	/// @return std::any AST的节点
+	///
+	std::any visitUnaryPreInc(MiniCParser::UnaryPreIncContext * ctx) override;
+
+	///
+	/// @brief 非终结符UnaryPreDec的分析
+	/// @param ctx CST上下文
+	/// @return std::any AST的节点
+	///
+	std::any visitUnaryPreDec(MiniCParser::UnaryPreDecContext * ctx) override;
 };

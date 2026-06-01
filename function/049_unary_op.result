@@ -1,7 +1,0 @@
-line 4:9 token recognition error at: '!'
-line 4:10 token recognition error at: '!'
-line 4:11 token recognition error at: '!'
-line 4:15 missing ';' at '{'
-line 7:9 no viable alternative at input 'else{'
-terminate called after throwing an instance of 'std::bad_any_cast'
-  what():  bad any_cast

@@ -24,6 +24,40 @@
 
 #define Instanceof(res, type, var) auto res = dynamic_cast<type>(var)
 
+namespace {
+
+static ast_node * createEmptyStmtNode()
+{
+	auto node = ast_node::New(ast_operator_type::AST_OP_BLOCK);
+	node->needScope = false;
+	return node;
+}
+
+static ast_node * buildWritableLVal(MiniCParser::LValContext * lvalCtx, MiniCCSTVisitor & visitor)
+{
+	if (lvalCtx->expr().empty()) {
+		auto varId = lvalCtx->T_ID()->getText();
+		int64_t lineNo = (int64_t) lvalCtx->T_ID()->getSymbol()->getLine();
+		return ast_node::New(varId, lineNo);
+	}
+
+	auto varId = lvalCtx->T_ID()->getText();
+	int64_t lineNo = (int64_t) lvalCtx->T_ID()->getSymbol()->getLine();
+
+	auto addrNode = ast_node::New(ast_operator_type::AST_OP_ARRAY_ADDR);
+	addrNode->name = varId;
+	addrNode->line_no = lineNo;
+
+	for (auto idxExprCtx: lvalCtx->expr()) {
+		auto idxExprNode = std::any_cast<ast_node *>(visitor.visit(idxExprCtx));
+		(void) addrNode->insert_son_node(idxExprNode);
+	}
+
+	return addrNode;
+}
+
+} // namespace
+
 /// @brief 构造函数
 MiniCCSTVisitor::MiniCCSTVisitor()
 {}
@@ -238,6 +272,8 @@ std::any MiniCCSTVisitor::visitStatement(MiniCParser::StatementContext * ctx)
 		return visitIfStatement(ifCtx);
 	} else if (auto whileCtx = dynamic_cast<MiniCParser::WhileStatementContext *>(ctx)) {
 		return visitWhileStatement(whileCtx);
+	} else if (auto forCtx = dynamic_cast<MiniCParser::ForStatementContext *>(ctx)) {
+		return visitForStatement(forCtx);
 	} else if (auto breakCtx = dynamic_cast<MiniCParser::BreakStatementContext *>(ctx)) {
 		return visitBreakStatement(breakCtx);
 	} else if (auto continueCtx = dynamic_cast<MiniCParser::ContinueStatementContext *>(ctx)) {
@@ -547,6 +583,20 @@ std::any MiniCCSTVisitor::visitUnaryNot(MiniCParser::UnaryNotContext * ctx)
 	return ast_node::New(ast_operator_type::AST_OP_NOT, exprNode);
 }
 
+std::any MiniCCSTVisitor::visitUnaryPreInc(MiniCParser::UnaryPreIncContext * ctx)
+{
+	// unaryExp: T_INC lVal # unaryPreInc
+	auto lvalNode = buildWritableLVal(ctx->lVal(), *this);
+	return ast_node::New(ast_operator_type::AST_OP_PRE_INC, lvalNode);
+}
+
+std::any MiniCCSTVisitor::visitUnaryPreDec(MiniCParser::UnaryPreDecContext * ctx)
+{
+	// unaryExp: T_DEC lVal # unaryPreDec
+	auto lvalNode = buildWritableLVal(ctx->lVal(), *this);
+	return ast_node::New(ast_operator_type::AST_OP_PRE_DEC, lvalNode);
+}
+
 std::any MiniCCSTVisitor::visitPrimaryExpression(MiniCParser::PrimaryExpressionContext * ctx)
 {
 	// 识别文法产生式：primaryExp # primaryExpression
@@ -576,7 +626,7 @@ std::any MiniCCSTVisitor::visitFunctionCallExpression(MiniCParser::FunctionCallE
 
 std::any MiniCCSTVisitor::visitPrimaryExp(MiniCParser::PrimaryExpContext * ctx)
 {
-	// 识别文法产生式 primaryExp: T_L_PAREN expr T_R_PAREN | T_DIGIT | lVal;
+	// 识别文法产生式 primaryExp: T_L_PAREN expr T_R_PAREN | T_DIGIT | lVal (T_INC | T_DEC)?;
 
 	ast_node * node = nullptr;
 
@@ -588,9 +638,14 @@ std::any MiniCCSTVisitor::visitPrimaryExp(MiniCParser::PrimaryExpContext * ctx)
 		int64_t lineNo = (int64_t) ctx->T_DIGIT()->getSymbol()->getLine();
 		node = ast_node::New(digit_int_attr{val, lineNo});
 	} else if (ctx->lVal()) {
-		// 具有左值的表达式
-		// 识别 primaryExp: lVal
-		node = std::any_cast<ast_node *>(visitLVal(ctx->lVal()));
+		if (ctx->T_INC() || ctx->T_DEC()) {
+			auto writable = buildWritableLVal(ctx->lVal(), *this);
+			node = ast_node::New(ctx->T_INC() ? ast_operator_type::AST_OP_POST_INC : ast_operator_type::AST_OP_POST_DEC, writable);
+		} else {
+			// 具有左值的表达式
+			// 识别 primaryExp: lVal
+			node = std::any_cast<ast_node *>(visitLVal(ctx->lVal()));
+		}
 	} else if (ctx->expr()) {
 		// 带有括号的表达式
 		// primaryExp: T_L_PAREN expr T_R_PAREN
@@ -758,6 +813,90 @@ std::any MiniCCSTVisitor::visitWhileStatement(MiniCParser::WhileStatementContext
 	
 	// 创建while节点
 	return ast_node::create_while_stmt(cond, body);
+}
+
+std::any MiniCCSTVisitor::visitForStatement(MiniCParser::ForStatementContext * ctx)
+{
+	// T_FOR '(' forInit? ';' expr? ';' forStep? ')' statement
+	int64_t lineNo = (int64_t) ctx->T_FOR()->getSymbol()->getLine();
+
+	ast_node * initNode = createEmptyStmtNode();
+	if (ctx->forInit()) {
+		auto initCtx = ctx->forInit();
+		if (initCtx->forInitDecl()) {
+			auto declCtx = initCtx->forInitDecl();
+			ast_node * stmt_node = ast_node::New(ast_operator_type::AST_OP_DECL_STMT);
+
+			type_attr typeAttr = std::any_cast<type_attr>(visitBasicType(declCtx->basicType()));
+			Type * baseType = ast_node::typeAttr2Type(typeAttr);
+
+			for (auto & varCtx: declCtx->forVarDef()) {
+				auto varId = varCtx->T_ID()->getText();
+				int64_t varLine = (int64_t) varCtx->T_ID()->getSymbol()->getLine();
+
+				ast_node * id_node = ast_node::New(varId, varLine);
+
+				Type * varType = baseType;
+				std::vector<int32_t> dims;
+				for (auto dimTok: varCtx->T_DIGIT()) {
+					dims.push_back((int32_t) std::stoll(dimTok->getText()));
+				}
+				if (!dims.empty()) {
+					varType = new ArrayType(baseType, dims);
+				}
+
+				ast_node * type_node = ast_node::New(varType);
+				ast_node * decl_node = ast_node::New(ast_operator_type::AST_OP_VAR_DECL, type_node, id_node);
+
+				if (varCtx->expr()) {
+					auto initExpr = std::any_cast<ast_node *>(visitExpr(varCtx->expr()));
+					(void) decl_node->insert_son_node(initExpr);
+				}
+
+				(void) stmt_node->insert_son_node(decl_node);
+			}
+
+			initNode = stmt_node;
+		} else if (initCtx->forAssignOrExpr()) {
+			auto ae = initCtx->forAssignOrExpr();
+			if (ae->lVal()) {
+				auto writable = buildWritableLVal(ae->lVal(), *this);
+				auto rhs = std::any_cast<ast_node *>(visitExpr(ae->expr()));
+				initNode = ast_node::New(ast_operator_type::AST_OP_ASSIGN, writable, rhs);
+			} else {
+				initNode = std::any_cast<ast_node *>(visitExpr(ae->expr()));
+			}
+		}
+	}
+
+	ast_node * condNode = nullptr;
+	if (ctx->expr()) {
+		condNode = std::any_cast<ast_node *>(visitExpr(ctx->expr()));
+	} else {
+		condNode = ast_node::New(digit_int_attr{1, lineNo});
+	}
+
+	ast_node * stepNode = createEmptyStmtNode();
+	if (ctx->forStep()) {
+		auto ae = ctx->forStep()->forAssignOrExpr();
+		if (ae->lVal()) {
+			auto writable = buildWritableLVal(ae->lVal(), *this);
+			auto rhs = std::any_cast<ast_node *>(visitExpr(ae->expr()));
+			stepNode = ast_node::New(ast_operator_type::AST_OP_ASSIGN, writable, rhs);
+		} else {
+			stepNode = std::any_cast<ast_node *>(visitExpr(ae->expr()));
+		}
+	}
+
+	ast_node * bodyNode = std::any_cast<ast_node *>(visitStatement(ctx->statement()));
+
+	auto forNode = ast_node::New(ast_operator_type::AST_OP_FOR);
+	(void) forNode->insert_son_node(initNode);
+	(void) forNode->insert_son_node(condNode);
+	(void) forNode->insert_son_node(stepNode);
+	(void) forNode->insert_son_node(bodyNode);
+
+	return forNode;
 }
 
 std::any MiniCCSTVisitor::visitBreakStatement(MiniCParser::BreakStatementContext * ctx)

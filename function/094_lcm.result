@@ -1,7 +1,0 @@
-line 7:8 mismatched input 'int' expecting ')'
-line 7:14 extraneous input 'int' expecting T_ID
-line 7:19 extraneous input ')' expecting {';', ','}
-line 11:4 extraneous input 'a' expecting {<EOF>, 'int'}
-line 17:4 extraneous input 'if' expecting {<EOF>, 'int'}
-line 17:8 token recognition error at: '<'
-line 21:11 token recognition error at: '!'

@@ -121,6 +121,21 @@ enum class ast_operator_type : int {
 	/// @brief continue语句
 	AST_OP_CONTINUE,
 
+	/// @brief for语句
+	AST_OP_FOR,
+
+	/// @brief 前缀自增 ++i
+	AST_OP_PRE_INC,
+
+	/// @brief 前缀自减 --i
+	AST_OP_PRE_DEC,
+
+	/// @brief 后缀自增 i++
+	AST_OP_POST_INC,
+
+	/// @brief 后缀自减 i--
+	AST_OP_POST_DEC,
+
 	/// @brief 关系运算符<
 	AST_OP_LT,
 

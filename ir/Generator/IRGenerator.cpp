@@ -78,8 +78,14 @@ IRGenerator::IRGenerator(ast_node * _root, Module * _module) : root(_root), modu
 	/* 控制流语句 */
 	ast2ir_handlers[ast_operator_type::AST_OP_IF] = &IRGenerator::ir_if;
 	ast2ir_handlers[ast_operator_type::AST_OP_WHILE] = &IRGenerator::ir_while;
+	ast2ir_handlers[ast_operator_type::AST_OP_FOR] = &IRGenerator::ir_for;
 	ast2ir_handlers[ast_operator_type::AST_OP_BREAK] = &IRGenerator::ir_break;
 	ast2ir_handlers[ast_operator_type::AST_OP_CONTINUE] = &IRGenerator::ir_continue;
+
+	ast2ir_handlers[ast_operator_type::AST_OP_PRE_INC] = &IRGenerator::ir_pre_inc;
+	ast2ir_handlers[ast_operator_type::AST_OP_PRE_DEC] = &IRGenerator::ir_pre_dec;
+	ast2ir_handlers[ast_operator_type::AST_OP_POST_INC] = &IRGenerator::ir_post_inc;
+	ast2ir_handlers[ast_operator_type::AST_OP_POST_DEC] = &IRGenerator::ir_post_dec;
 
 	/* 函数调用 */
 	ast2ir_handlers[ast_operator_type::AST_OP_FUNC_CALL] = &IRGenerator::ir_function_call;
@@ -1347,6 +1353,87 @@ bool IRGenerator::ir_while(ast_node * node)
 	return true;
 }
 
+bool IRGenerator::ir_for(ast_node * node)
+{
+	Function * currentFunc = module->getCurrentFunction();
+
+	if (node->needScope) {
+		module->enterScope();
+	}
+
+	LabelInstruction * cond_label = new LabelInstruction(currentFunc);
+	LabelInstruction * body_label = new LabelInstruction(currentFunc);
+	LabelInstruction * step_label = new LabelInstruction(currentFunc);
+	LabelInstruction * end_label = new LabelInstruction(currentFunc);
+
+	LabelInstruction * prev_break_label = current_break_label;
+	LabelInstruction * prev_continue_label = current_continue_label;
+	current_break_label = end_label;
+	current_continue_label = step_label;
+
+	ast_node * init_child = node->sons.size() > 0 ? node->sons[0] : nullptr;
+	ast_node * cond_child = node->sons.size() > 1 ? node->sons[1] : nullptr;
+	ast_node * step_child = node->sons.size() > 2 ? node->sons[2] : nullptr;
+	ast_node * body_child = node->sons.size() > 3 ? node->sons[3] : nullptr;
+
+	if (init_child) {
+		ast_node * init_node = ir_visit_ast_node(init_child);
+		if (!init_node) {
+			return false;
+		}
+		node->blockInsts.addInst(init_node->blockInsts);
+	}
+
+	node->blockInsts.addInst(cond_label);
+
+	if (!cond_child) {
+		cond_child = new ast_node(digit_int_attr{1, -1});
+	}
+
+	cond_child->trueLabel = body_label;
+	cond_child->falseLabel = end_label;
+	ast_node * cond_node = ir_visit_ast_node(cond_child);
+	if (!cond_node) {
+		return false;
+	}
+	node->blockInsts.addInst(cond_node->blockInsts);
+	if (cond_node->val != nullptr) {
+		node->blockInsts.addInst(new CondGotoInstruction(currentFunc, cond_node->val, body_label, end_label));
+	}
+
+	node->blockInsts.addInst(body_label);
+	if (body_child) {
+		ast_node * body_node = ir_visit_ast_node(body_child);
+		if (!body_node) {
+			return false;
+		}
+		node->blockInsts.addInst(body_node->blockInsts);
+	}
+	node->blockInsts.addInst(new GotoInstruction(currentFunc, step_label));
+
+	node->blockInsts.addInst(step_label);
+	if (step_child) {
+		ast_node * step_node = ir_visit_ast_node(step_child);
+		if (!step_node) {
+			return false;
+		}
+		node->blockInsts.addInst(step_node->blockInsts);
+	}
+	node->blockInsts.addInst(new GotoInstruction(currentFunc, cond_label));
+
+	node->blockInsts.addInst(end_label);
+
+	current_break_label = prev_break_label;
+	current_continue_label = prev_continue_label;
+
+	if (node->needScope) {
+		module->leaveScope();
+	}
+
+	node->val = nullptr;
+	return true;
+}
+
 /// @brief break语句AST节点翻译成线性中间IR
 /// @param node AST节点
 /// @return 翻译是否成功，true：成功，false：失败
@@ -1362,6 +1449,98 @@ bool IRGenerator::ir_break(ast_node * node)
 	node->blockInsts.addInst(new GotoInstruction(currentFunc, current_break_label));
 
 	return true;
+}
+
+bool IRGenerator::ir_inc_dec(ast_node * node, bool isInc, bool isPrefix)
+{
+	Function * currentFunc = module->getCurrentFunction();
+	if (!currentFunc) {
+		node->val = nullptr;
+		return true;
+	}
+
+	if (node->sons.empty() || node->sons[0] == nullptr) {
+		node->val = nullptr;
+		return true;
+	}
+
+	ast_node * lvalAst = node->sons[0];
+
+	Value * one = module->newConstInt(1);
+
+	if (lvalAst->node_type == ast_operator_type::AST_OP_ARRAY_ADDR) {
+		ast_node * addrNode = ir_visit_ast_node(lvalAst);
+		if (!addrNode) {
+			return false;
+		}
+		node->blockInsts.addInst(addrNode->blockInsts);
+		Value * ptr = addrNode->val;
+		auto intType = IntegerType::getTypeInt();
+		auto loadInst = new LoadInstruction(currentFunc, ptr, intType);
+		node->blockInsts.addInst(loadInst);
+		Value * base = loadInst;
+		auto op = isInc ? IRInstOperator::IRINST_OP_ADD_I : IRInstOperator::IRINST_OP_SUB_I;
+		auto calcInst = new BinaryInstruction(currentFunc, op, base, one, intType);
+		node->blockInsts.addInst(calcInst);
+		node->blockInsts.addInst(new StoreInstruction(currentFunc, ptr, calcInst));
+		node->val = isPrefix ? (Value *) calcInst : (Value *) loadInst;
+		return true;
+	}
+
+	if (lvalAst->node_type == ast_operator_type::AST_OP_LEAF_VAR_ID) {
+		ast_node * idNode = ir_visit_ast_node(lvalAst);
+		if (!idNode) {
+			return false;
+		}
+		node->blockInsts.addInst(idNode->blockInsts);
+		Value * var = idNode->val;
+		auto intType = IntegerType::getTypeInt();
+		auto op = isInc ? IRInstOperator::IRINST_OP_ADD_I : IRInstOperator::IRINST_OP_SUB_I;
+
+		if (isPrefix) {
+			auto calcInst = new BinaryInstruction(currentFunc, op, var, one, intType);
+			node->blockInsts.addInst(calcInst);
+			node->blockInsts.addInst(new MoveInstruction(currentFunc, var, calcInst));
+			node->val = calcInst;
+			return true;
+		}
+
+		Value * oldTmp = module->newVarValue(intType, "");
+		node->blockInsts.addInst(new MoveInstruction(currentFunc, oldTmp, var));
+		auto calcInst = new BinaryInstruction(currentFunc, op, oldTmp, one, intType);
+		node->blockInsts.addInst(calcInst);
+		node->blockInsts.addInst(new MoveInstruction(currentFunc, var, calcInst));
+		node->val = oldTmp;
+		return true;
+	}
+
+	ast_node * v = ir_visit_ast_node(lvalAst);
+	if (!v) {
+		return false;
+	}
+	node->blockInsts.addInst(v->blockInsts);
+	node->val = v->val;
+	return true;
+}
+
+bool IRGenerator::ir_pre_inc(ast_node * node)
+{
+	return ir_inc_dec(node, true, true);
+}
+
+bool IRGenerator::ir_pre_dec(ast_node * node)
+{
+	return ir_inc_dec(node, false, true);
+}
+
+bool IRGenerator::ir_post_inc(ast_node * node)
+{
+	return ir_inc_dec(node, true, false);
+}
+
+bool IRGenerator::ir_post_dec(ast_node * node)
+{
+	return ir_inc_dec(node, false, false);
 }
 
 /// @brief continue语句AST节点翻译成线性中间IR

@@ -45,10 +45,18 @@ statement:
 	| lVal T_ASSIGN expr T_SEMICOLON	# assignStatement
 	| T_IF T_L_PAREN expr T_R_PAREN statement (T_ELSE statement)?	# ifStatement
 	| T_WHILE T_L_PAREN expr T_R_PAREN statement	# whileStatement
+	| T_FOR T_L_PAREN forInit? T_SEMICOLON expr? T_SEMICOLON forStep? T_R_PAREN statement	# forStatement
 	| T_BREAK T_SEMICOLON				# breakStatement
 	| T_CONTINUE T_SEMICOLON			# continueStatement
 	| block								# blockStatement
 	| expr? T_SEMICOLON					# expressionStatement;
+
+forInit: forInitDecl | forAssignOrExpr;
+forStep: forAssignOrExpr;
+
+forInitDecl: basicType forVarDef (T_COMMA forVarDef)*;
+forVarDef: T_ID ('[' T_DIGIT ']')* (T_ASSIGN expr)?;
+forAssignOrExpr: lVal T_ASSIGN expr | expr;
 
 // 表达式文法：支持逻辑、关系、算术运算
 expr: logicalOrExp;
@@ -80,11 +88,13 @@ addOp: T_ADD | T_SUB;
 // 一元表达式
 unaryExp: T_SUB unaryExp # unaryNegation
           | T_NOT unaryExp # unaryNot
+          | T_INC lVal # unaryPreInc
+          | T_DEC lVal # unaryPreDec
           | primaryExp # primaryExpression
           | T_ID T_L_PAREN realParamList? T_R_PAREN # functionCallExpression;
 
 // 基本表达式：括号表达式、整数、左值表达式
-primaryExp: T_L_PAREN expr T_R_PAREN | T_DIGIT | lVal;
+primaryExp: T_L_PAREN expr T_R_PAREN | T_DIGIT | lVal (T_INC | T_DEC)?;
 
 // 实参列表
 realParamList: expr (T_COMMA expr)*;
@@ -103,6 +113,8 @@ T_R_BRACE: '}';
 T_ASSIGN: '=';
 T_COMMA: ',';
 
+T_INC: '++';
+T_DEC: '--';
 T_ADD: '+';
 T_SUB: '-';
 T_MUL: '*';
@@ -127,6 +139,7 @@ T_RETURN: 'return';
 T_IF: 'if';
 T_ELSE: 'else';
 T_WHILE: 'while';
+T_FOR: 'for';
 T_BREAK: 'break';
 T_CONTINUE: 'continue';
 T_INT: 'int';

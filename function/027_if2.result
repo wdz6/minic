@@ -1,6 +1,0 @@
-line 4:6 token recognition error at: '>'
-line 4:7 extraneous input '0' expecting ')'
-line 4:10 missing ';' at '{'
-line 7:5 no viable alternative at input 'else{'
-terminate called after throwing an instance of 'std::bad_any_cast'
-  what():  bad any_cast

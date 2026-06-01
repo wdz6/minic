@@ -13,21 +13,23 @@ class  MiniCParser : public antlr4::Parser {
 public:
   enum {
     T__0 = 1, T__1 = 2, T_L_PAREN = 3, T_R_PAREN = 4, T_SEMICOLON = 5, T_L_BRACE = 6, 
-    T_R_BRACE = 7, T_ASSIGN = 8, T_COMMA = 9, T_ADD = 10, T_SUB = 11, T_MUL = 12, 
-    T_DIV = 13, T_MOD = 14, T_LE = 15, T_GE = 16, T_EQ = 17, T_NE = 18, 
-    T_LT = 19, T_GT = 20, T_AND = 21, T_OR = 22, T_NOT = 23, T_RETURN = 24, 
-    T_IF = 25, T_ELSE = 26, T_WHILE = 27, T_BREAK = 28, T_CONTINUE = 29, 
-    T_INT = 30, T_VOID = 31, T_ID = 32, T_DIGIT = 33, WS = 34, LINE_COMMENT = 35, 
-    BLOCK_COMMENT = 36
+    T_R_BRACE = 7, T_ASSIGN = 8, T_COMMA = 9, T_INC = 10, T_DEC = 11, T_ADD = 12, 
+    T_SUB = 13, T_MUL = 14, T_DIV = 15, T_MOD = 16, T_LE = 17, T_GE = 18, 
+    T_EQ = 19, T_NE = 20, T_LT = 21, T_GT = 22, T_AND = 23, T_OR = 24, T_NOT = 25, 
+    T_RETURN = 26, T_IF = 27, T_ELSE = 28, T_WHILE = 29, T_FOR = 30, T_BREAK = 31, 
+    T_CONTINUE = 32, T_INT = 33, T_VOID = 34, T_ID = 35, T_DIGIT = 36, WS = 37, 
+    LINE_COMMENT = 38, BLOCK_COMMENT = 39
   };
 
   enum {
     RuleCompileUnit = 0, RuleFuncDef = 1, RuleFuncType = 2, RuleFormalParamList = 3, 
     RuleFormalParam = 4, RuleBlock = 5, RuleBlockItemList = 6, RuleBlockItem = 7, 
     RuleVarDecl = 8, RuleBasicType = 9, RuleVarDef = 10, RuleStatement = 11, 
-    RuleExpr = 12, RuleLogicalOrExp = 13, RuleLogicalAndExp = 14, RuleRelationalExp = 15, 
-    RuleRelOp = 16, RuleAddExp = 17, RuleMulExp = 18, RuleMulOp = 19, RuleAddOp = 20, 
-    RuleUnaryExp = 21, RulePrimaryExp = 22, RuleRealParamList = 23, RuleLVal = 24
+    RuleForInit = 12, RuleForStep = 13, RuleForInitDecl = 14, RuleForVarDef = 15, 
+    RuleForAssignOrExpr = 16, RuleExpr = 17, RuleLogicalOrExp = 18, RuleLogicalAndExp = 19, 
+    RuleRelationalExp = 20, RuleRelOp = 21, RuleAddExp = 22, RuleMulExp = 23, 
+    RuleMulOp = 24, RuleAddOp = 25, RuleUnaryExp = 26, RulePrimaryExp = 27, 
+    RuleRealParamList = 28, RuleLVal = 29
   };
 
   explicit MiniCParser(antlr4::TokenStream *input);
@@ -59,6 +61,11 @@ public:
   class BasicTypeContext;
   class VarDefContext;
   class StatementContext;
+  class ForInitContext;
+  class ForStepContext;
+  class ForInitDeclContext;
+  class ForVarDefContext;
+  class ForAssignOrExprContext;
   class ExprContext;
   class LogicalOrExpContext;
   class LogicalAndExpContext;
@@ -292,6 +299,23 @@ public:
     virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
   };
 
+  class  ForStatementContext : public StatementContext {
+  public:
+    ForStatementContext(StatementContext *ctx);
+
+    antlr4::tree::TerminalNode *T_FOR();
+    antlr4::tree::TerminalNode *T_L_PAREN();
+    std::vector<antlr4::tree::TerminalNode *> T_SEMICOLON();
+    antlr4::tree::TerminalNode* T_SEMICOLON(size_t i);
+    antlr4::tree::TerminalNode *T_R_PAREN();
+    StatementContext *statement();
+    ForInitContext *forInit();
+    ExprContext *expr();
+    ForStepContext *forStep();
+
+    virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+  };
+
   class  BreakStatementContext : public StatementContext {
   public:
     BreakStatementContext(StatementContext *ctx);
@@ -349,6 +373,82 @@ public:
   };
 
   StatementContext* statement();
+
+  class  ForInitContext : public antlr4::ParserRuleContext {
+  public:
+    ForInitContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    ForInitDeclContext *forInitDecl();
+    ForAssignOrExprContext *forAssignOrExpr();
+
+
+    virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  ForInitContext* forInit();
+
+  class  ForStepContext : public antlr4::ParserRuleContext {
+  public:
+    ForStepContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    ForAssignOrExprContext *forAssignOrExpr();
+
+
+    virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  ForStepContext* forStep();
+
+  class  ForInitDeclContext : public antlr4::ParserRuleContext {
+  public:
+    ForInitDeclContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    BasicTypeContext *basicType();
+    std::vector<ForVarDefContext *> forVarDef();
+    ForVarDefContext* forVarDef(size_t i);
+    std::vector<antlr4::tree::TerminalNode *> T_COMMA();
+    antlr4::tree::TerminalNode* T_COMMA(size_t i);
+
+
+    virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  ForInitDeclContext* forInitDecl();
+
+  class  ForVarDefContext : public antlr4::ParserRuleContext {
+  public:
+    ForVarDefContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    antlr4::tree::TerminalNode *T_ID();
+    std::vector<antlr4::tree::TerminalNode *> T_DIGIT();
+    antlr4::tree::TerminalNode* T_DIGIT(size_t i);
+    antlr4::tree::TerminalNode *T_ASSIGN();
+    ExprContext *expr();
+
+
+    virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  ForVarDefContext* forVarDef();
+
+  class  ForAssignOrExprContext : public antlr4::ParserRuleContext {
+  public:
+    ForAssignOrExprContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    LValContext *lVal();
+    antlr4::tree::TerminalNode *T_ASSIGN();
+    ExprContext *expr();
+
+
+    virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  ForAssignOrExprContext* forAssignOrExpr();
 
   class  ExprContext : public antlr4::ParserRuleContext {
   public:
@@ -522,6 +622,16 @@ public:
     virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
   };
 
+  class  UnaryPreIncContext : public UnaryExpContext {
+  public:
+    UnaryPreIncContext(UnaryExpContext *ctx);
+
+    antlr4::tree::TerminalNode *T_INC();
+    LValContext *lVal();
+
+    virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+  };
+
   class  FunctionCallExpressionContext : public UnaryExpContext {
   public:
     FunctionCallExpressionContext(UnaryExpContext *ctx);
@@ -530,6 +640,16 @@ public:
     antlr4::tree::TerminalNode *T_L_PAREN();
     antlr4::tree::TerminalNode *T_R_PAREN();
     RealParamListContext *realParamList();
+
+    virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+  };
+
+  class  UnaryPreDecContext : public UnaryExpContext {
+  public:
+    UnaryPreDecContext(UnaryExpContext *ctx);
+
+    antlr4::tree::TerminalNode *T_DEC();
+    LValContext *lVal();
 
     virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
   };
@@ -555,6 +675,8 @@ public:
     antlr4::tree::TerminalNode *T_R_PAREN();
     antlr4::tree::TerminalNode *T_DIGIT();
     LValContext *lVal();
+    antlr4::tree::TerminalNode *T_INC();
+    antlr4::tree::TerminalNode *T_DEC();
 
 
     virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
