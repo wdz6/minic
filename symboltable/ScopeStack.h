@@ -33,6 +33,8 @@ public:
 	///
 	void insertValue(Value * value);
 
+	void insertValue(std::string name, Value * value);
+
 	///
 	/// @brief 从当前的作用域中查找指定的变量名
 	/// @param  name 变量名

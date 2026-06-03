@@ -42,6 +42,11 @@ void ScopeStack::insertValue(Value * value)
 	valueStack.back().insert(make_pair(value->getName(), value));
 }
 
+void ScopeStack::insertValue(std::string name, Value * value)
+{
+	valueStack.back().insert(make_pair(name, value));
+}
+
 ///
 /// @brief 从当前的作用域中查找指定的变量名
 /// @param  name 变量名

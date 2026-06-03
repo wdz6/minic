@@ -122,6 +122,8 @@ public:
 	/// @return 指针有效则找到，空指针未找到
 	Value * findVarValue(std::string name);
 
+	Value * findVarValueCurrentScope(std::string name);
+
 	/// @brief 清理Module中管理的所有信息资源
 	void Delete();
 
@@ -137,6 +139,12 @@ public:
 	void optimizeIR();
 
 	void outputCFG(const std::string & filePath);
+
+	GlobalVariable * newGlobalVariableValue(Type * type, std::string name);
+
+	void insertAliasValue(std::string name, Value * value);
+
+	int32_t allocStaticUniqueId();
 
 protected:
 	/// @brief 根据整数值获取当前符号
@@ -200,4 +208,6 @@ private:
 
 	/// @brief 常量表
 	std::unordered_map<int32_t, ConstInt *> constIntMap;
+
+	int32_t staticUniqueIndex = 0;
 };

@@ -682,13 +682,14 @@ std::any MiniCCSTVisitor::visitLVal(MiniCParser::LValContext * ctx)
 
 std::any MiniCCSTVisitor::visitVarDecl(MiniCParser::VarDeclContext * ctx)
 {
-	// varDecl: basicType varDef (T_COMMA varDef)* T_SEMICOLON;
+	// varDecl: T_STATIC? basicType varDef (T_COMMA varDef)* T_SEMICOLON;
 
 	// 声明语句节点
 	ast_node * stmt_node = ast_node::New(ast_operator_type::AST_OP_DECL_STMT);
 
 	// 类型节点
 	type_attr typeAttr = std::any_cast<type_attr>(visitBasicType(ctx->basicType()));
+	bool isStatic = ctx->T_STATIC() != nullptr;
 
 	for (auto & varCtx: ctx->varDef()) {
 		// 变量名
@@ -713,6 +714,7 @@ std::any MiniCCSTVisitor::visitVarDecl(MiniCParser::VarDeclContext * ctx)
 
 		// 创建变量定义节点
 		ast_node * decl_node = ast_node::New(ast_operator_type::AST_OP_VAR_DECL, type_node, id_node);
+		decl_node->isStatic = isStatic;
 
 		if (varCtx->expr()) {
 			auto initNode = std::any_cast<ast_node *>(visitExpr(varCtx->expr()));

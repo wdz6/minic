@@ -54,19 +54,20 @@ void minicParserInitialize() {
       "", "'['", "']'", "'('", "')'", "';'", "'{'", "'}'", "'='", "','", 
       "'++'", "'--'", "'+'", "'-'", "'*'", "'/'", "'%'", "'<='", "'>='", 
       "'=='", "'!='", "'<'", "'>'", "'&&'", "'||'", "'!'", "'return'", "'if'", 
-      "'else'", "'while'", "'for'", "'break'", "'continue'", "'int'", "'void'"
+      "'else'", "'while'", "'static'", "'for'", "'break'", "'continue'", 
+      "'int'", "'void'"
     },
     std::vector<std::string>{
       "", "", "", "T_L_PAREN", "T_R_PAREN", "T_SEMICOLON", "T_L_BRACE", 
       "T_R_BRACE", "T_ASSIGN", "T_COMMA", "T_INC", "T_DEC", "T_ADD", "T_SUB", 
       "T_MUL", "T_DIV", "T_MOD", "T_LE", "T_GE", "T_EQ", "T_NE", "T_LT", 
       "T_GT", "T_AND", "T_OR", "T_NOT", "T_RETURN", "T_IF", "T_ELSE", "T_WHILE", 
-      "T_FOR", "T_BREAK", "T_CONTINUE", "T_INT", "T_VOID", "T_ID", "T_DIGIT", 
-      "WS", "LINE_COMMENT", "BLOCK_COMMENT"
+      "T_STATIC", "T_FOR", "T_BREAK", "T_CONTINUE", "T_INT", "T_VOID", "T_ID", 
+      "T_DIGIT", "WS", "LINE_COMMENT", "BLOCK_COMMENT"
     }
   );
   static const int32_t serializedATNSegment[] = {
-  	4,1,39,325,2,0,7,0,2,1,7,1,2,2,7,2,2,3,7,3,2,4,7,4,2,5,7,5,2,6,7,6,2,
+  	4,1,40,328,2,0,7,0,2,1,7,1,2,2,7,2,2,3,7,3,2,4,7,4,2,5,7,5,2,6,7,6,2,
   	7,7,7,2,8,7,8,2,9,7,9,2,10,7,10,2,11,7,11,2,12,7,12,2,13,7,13,2,14,7,
   	14,2,15,7,15,2,16,7,16,2,17,7,17,2,18,7,18,2,19,7,19,2,20,7,20,2,21,7,
   	21,2,22,7,22,2,23,7,23,2,24,7,24,2,25,7,25,2,26,7,26,2,27,7,27,2,28,7,
@@ -74,105 +75,107 @@ void minicParserInitialize() {
   	1,1,3,1,74,8,1,1,1,1,1,1,1,1,2,1,2,1,3,1,3,1,3,5,3,84,8,3,10,3,12,3,87,
   	9,3,1,4,1,4,1,4,1,4,3,4,93,8,4,1,4,5,4,96,8,4,10,4,12,4,99,9,4,1,5,1,
   	5,3,5,103,8,5,1,5,1,5,1,6,4,6,108,8,6,11,6,12,6,109,1,7,1,7,3,7,114,8,
-  	7,1,8,1,8,1,8,1,8,5,8,120,8,8,10,8,12,8,123,9,8,1,8,1,8,1,9,1,9,1,10,
-  	1,10,1,10,1,10,5,10,133,8,10,10,10,12,10,136,9,10,1,10,1,10,3,10,140,
-  	8,10,1,11,1,11,3,11,144,8,11,1,11,1,11,1,11,1,11,1,11,1,11,1,11,1,11,
-  	1,11,1,11,1,11,1,11,1,11,3,11,159,8,11,1,11,1,11,1,11,1,11,1,11,1,11,
-  	1,11,1,11,1,11,3,11,170,8,11,1,11,1,11,3,11,174,8,11,1,11,1,11,3,11,178,
-  	8,11,1,11,1,11,1,11,1,11,1,11,1,11,1,11,1,11,3,11,188,8,11,1,11,3,11,
-  	191,8,11,1,12,1,12,3,12,195,8,12,1,13,1,13,1,14,1,14,1,14,1,14,5,14,203,
-  	8,14,10,14,12,14,206,9,14,1,15,1,15,1,15,1,15,5,15,212,8,15,10,15,12,
-  	15,215,9,15,1,15,1,15,3,15,219,8,15,1,16,1,16,1,16,1,16,1,16,3,16,226,
-  	8,16,1,17,1,17,1,18,1,18,1,18,5,18,233,8,18,10,18,12,18,236,9,18,1,19,
-  	1,19,1,19,5,19,241,8,19,10,19,12,19,244,9,19,1,20,1,20,1,20,1,20,5,20,
-  	250,8,20,10,20,12,20,253,9,20,1,21,1,21,1,22,1,22,1,22,1,22,5,22,261,
-  	8,22,10,22,12,22,264,9,22,1,23,1,23,1,23,1,23,5,23,270,8,23,10,23,12,
-  	23,273,9,23,1,24,1,24,1,25,1,25,1,26,1,26,1,26,1,26,1,26,1,26,1,26,1,
-  	26,1,26,1,26,1,26,1,26,3,26,291,8,26,1,26,3,26,294,8,26,1,27,1,27,1,27,
-  	1,27,1,27,1,27,1,27,3,27,303,8,27,3,27,305,8,27,1,28,1,28,1,28,5,28,310,
-  	8,28,10,28,12,28,313,9,28,1,29,1,29,1,29,1,29,1,29,5,29,320,8,29,10,29,
-  	12,29,323,9,29,1,29,0,0,30,0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,
-  	32,34,36,38,40,42,44,46,48,50,52,54,56,58,0,5,1,0,33,34,1,0,17,22,1,0,
-  	14,16,1,0,12,13,1,0,10,11,341,0,64,1,0,0,0,2,69,1,0,0,0,4,78,1,0,0,0,
-  	6,80,1,0,0,0,8,88,1,0,0,0,10,100,1,0,0,0,12,107,1,0,0,0,14,113,1,0,0,
-  	0,16,115,1,0,0,0,18,126,1,0,0,0,20,128,1,0,0,0,22,190,1,0,0,0,24,194,
-  	1,0,0,0,26,196,1,0,0,0,28,198,1,0,0,0,30,207,1,0,0,0,32,225,1,0,0,0,34,
-  	227,1,0,0,0,36,229,1,0,0,0,38,237,1,0,0,0,40,245,1,0,0,0,42,254,1,0,0,
-  	0,44,256,1,0,0,0,46,265,1,0,0,0,48,274,1,0,0,0,50,276,1,0,0,0,52,293,
-  	1,0,0,0,54,304,1,0,0,0,56,306,1,0,0,0,58,314,1,0,0,0,60,63,3,2,1,0,61,
-  	63,3,16,8,0,62,60,1,0,0,0,62,61,1,0,0,0,63,66,1,0,0,0,64,62,1,0,0,0,64,
-  	65,1,0,0,0,65,67,1,0,0,0,66,64,1,0,0,0,67,68,5,0,0,1,68,1,1,0,0,0,69,
-  	70,3,4,2,0,70,71,5,35,0,0,71,73,5,3,0,0,72,74,3,6,3,0,73,72,1,0,0,0,73,
-  	74,1,0,0,0,74,75,1,0,0,0,75,76,5,4,0,0,76,77,3,10,5,0,77,3,1,0,0,0,78,
-  	79,7,0,0,0,79,5,1,0,0,0,80,85,3,8,4,0,81,82,5,9,0,0,82,84,3,8,4,0,83,
-  	81,1,0,0,0,84,87,1,0,0,0,85,83,1,0,0,0,85,86,1,0,0,0,86,7,1,0,0,0,87,
-  	85,1,0,0,0,88,89,3,18,9,0,89,97,5,35,0,0,90,92,5,1,0,0,91,93,5,36,0,0,
-  	92,91,1,0,0,0,92,93,1,0,0,0,93,94,1,0,0,0,94,96,5,2,0,0,95,90,1,0,0,0,
-  	96,99,1,0,0,0,97,95,1,0,0,0,97,98,1,0,0,0,98,9,1,0,0,0,99,97,1,0,0,0,
-  	100,102,5,6,0,0,101,103,3,12,6,0,102,101,1,0,0,0,102,103,1,0,0,0,103,
-  	104,1,0,0,0,104,105,5,7,0,0,105,11,1,0,0,0,106,108,3,14,7,0,107,106,1,
-  	0,0,0,108,109,1,0,0,0,109,107,1,0,0,0,109,110,1,0,0,0,110,13,1,0,0,0,
-  	111,114,3,22,11,0,112,114,3,16,8,0,113,111,1,0,0,0,113,112,1,0,0,0,114,
-  	15,1,0,0,0,115,116,3,18,9,0,116,121,3,20,10,0,117,118,5,9,0,0,118,120,
-  	3,20,10,0,119,117,1,0,0,0,120,123,1,0,0,0,121,119,1,0,0,0,121,122,1,0,
-  	0,0,122,124,1,0,0,0,123,121,1,0,0,0,124,125,5,5,0,0,125,17,1,0,0,0,126,
-  	127,5,33,0,0,127,19,1,0,0,0,128,134,5,35,0,0,129,130,5,1,0,0,130,131,
-  	5,36,0,0,131,133,5,2,0,0,132,129,1,0,0,0,133,136,1,0,0,0,134,132,1,0,
-  	0,0,134,135,1,0,0,0,135,139,1,0,0,0,136,134,1,0,0,0,137,138,5,8,0,0,138,
-  	140,3,34,17,0,139,137,1,0,0,0,139,140,1,0,0,0,140,21,1,0,0,0,141,143,
-  	5,26,0,0,142,144,3,34,17,0,143,142,1,0,0,0,143,144,1,0,0,0,144,145,1,
-  	0,0,0,145,191,5,5,0,0,146,147,3,58,29,0,147,148,5,8,0,0,148,149,3,34,
-  	17,0,149,150,5,5,0,0,150,191,1,0,0,0,151,152,5,27,0,0,152,153,5,3,0,0,
-  	153,154,3,34,17,0,154,155,5,4,0,0,155,158,3,22,11,0,156,157,5,28,0,0,
-  	157,159,3,22,11,0,158,156,1,0,0,0,158,159,1,0,0,0,159,191,1,0,0,0,160,
-  	161,5,29,0,0,161,162,5,3,0,0,162,163,3,34,17,0,163,164,5,4,0,0,164,165,
-  	3,22,11,0,165,191,1,0,0,0,166,167,5,30,0,0,167,169,5,3,0,0,168,170,3,
-  	24,12,0,169,168,1,0,0,0,169,170,1,0,0,0,170,171,1,0,0,0,171,173,5,5,0,
-  	0,172,174,3,34,17,0,173,172,1,0,0,0,173,174,1,0,0,0,174,175,1,0,0,0,175,
-  	177,5,5,0,0,176,178,3,26,13,0,177,176,1,0,0,0,177,178,1,0,0,0,178,179,
-  	1,0,0,0,179,180,5,4,0,0,180,191,3,22,11,0,181,182,5,31,0,0,182,191,5,
-  	5,0,0,183,184,5,32,0,0,184,191,5,5,0,0,185,191,3,10,5,0,186,188,3,34,
-  	17,0,187,186,1,0,0,0,187,188,1,0,0,0,188,189,1,0,0,0,189,191,5,5,0,0,
-  	190,141,1,0,0,0,190,146,1,0,0,0,190,151,1,0,0,0,190,160,1,0,0,0,190,166,
-  	1,0,0,0,190,181,1,0,0,0,190,183,1,0,0,0,190,185,1,0,0,0,190,187,1,0,0,
-  	0,191,23,1,0,0,0,192,195,3,28,14,0,193,195,3,32,16,0,194,192,1,0,0,0,
-  	194,193,1,0,0,0,195,25,1,0,0,0,196,197,3,32,16,0,197,27,1,0,0,0,198,199,
-  	3,18,9,0,199,204,3,30,15,0,200,201,5,9,0,0,201,203,3,30,15,0,202,200,
-  	1,0,0,0,203,206,1,0,0,0,204,202,1,0,0,0,204,205,1,0,0,0,205,29,1,0,0,
-  	0,206,204,1,0,0,0,207,213,5,35,0,0,208,209,5,1,0,0,209,210,5,36,0,0,210,
-  	212,5,2,0,0,211,208,1,0,0,0,212,215,1,0,0,0,213,211,1,0,0,0,213,214,1,
-  	0,0,0,214,218,1,0,0,0,215,213,1,0,0,0,216,217,5,8,0,0,217,219,3,34,17,
-  	0,218,216,1,0,0,0,218,219,1,0,0,0,219,31,1,0,0,0,220,221,3,58,29,0,221,
-  	222,5,8,0,0,222,223,3,34,17,0,223,226,1,0,0,0,224,226,3,34,17,0,225,220,
-  	1,0,0,0,225,224,1,0,0,0,226,33,1,0,0,0,227,228,3,36,18,0,228,35,1,0,0,
-  	0,229,234,3,38,19,0,230,231,5,24,0,0,231,233,3,38,19,0,232,230,1,0,0,
-  	0,233,236,1,0,0,0,234,232,1,0,0,0,234,235,1,0,0,0,235,37,1,0,0,0,236,
-  	234,1,0,0,0,237,242,3,40,20,0,238,239,5,23,0,0,239,241,3,40,20,0,240,
-  	238,1,0,0,0,241,244,1,0,0,0,242,240,1,0,0,0,242,243,1,0,0,0,243,39,1,
-  	0,0,0,244,242,1,0,0,0,245,251,3,44,22,0,246,247,3,42,21,0,247,248,3,44,
-  	22,0,248,250,1,0,0,0,249,246,1,0,0,0,250,253,1,0,0,0,251,249,1,0,0,0,
-  	251,252,1,0,0,0,252,41,1,0,0,0,253,251,1,0,0,0,254,255,7,1,0,0,255,43,
-  	1,0,0,0,256,262,3,46,23,0,257,258,3,50,25,0,258,259,3,46,23,0,259,261,
-  	1,0,0,0,260,257,1,0,0,0,261,264,1,0,0,0,262,260,1,0,0,0,262,263,1,0,0,
-  	0,263,45,1,0,0,0,264,262,1,0,0,0,265,271,3,52,26,0,266,267,3,48,24,0,
-  	267,268,3,52,26,0,268,270,1,0,0,0,269,266,1,0,0,0,270,273,1,0,0,0,271,
-  	269,1,0,0,0,271,272,1,0,0,0,272,47,1,0,0,0,273,271,1,0,0,0,274,275,7,
-  	2,0,0,275,49,1,0,0,0,276,277,7,3,0,0,277,51,1,0,0,0,278,279,5,13,0,0,
-  	279,294,3,52,26,0,280,281,5,25,0,0,281,294,3,52,26,0,282,283,5,10,0,0,
-  	283,294,3,58,29,0,284,285,5,11,0,0,285,294,3,58,29,0,286,294,3,54,27,
-  	0,287,288,5,35,0,0,288,290,5,3,0,0,289,291,3,56,28,0,290,289,1,0,0,0,
-  	290,291,1,0,0,0,291,292,1,0,0,0,292,294,5,4,0,0,293,278,1,0,0,0,293,280,
-  	1,0,0,0,293,282,1,0,0,0,293,284,1,0,0,0,293,286,1,0,0,0,293,287,1,0,0,
-  	0,294,53,1,0,0,0,295,296,5,3,0,0,296,297,3,34,17,0,297,298,5,4,0,0,298,
-  	305,1,0,0,0,299,305,5,36,0,0,300,302,3,58,29,0,301,303,7,4,0,0,302,301,
-  	1,0,0,0,302,303,1,0,0,0,303,305,1,0,0,0,304,295,1,0,0,0,304,299,1,0,0,
-  	0,304,300,1,0,0,0,305,55,1,0,0,0,306,311,3,34,17,0,307,308,5,9,0,0,308,
-  	310,3,34,17,0,309,307,1,0,0,0,310,313,1,0,0,0,311,309,1,0,0,0,311,312,
-  	1,0,0,0,312,57,1,0,0,0,313,311,1,0,0,0,314,321,5,35,0,0,315,316,5,1,0,
-  	0,316,317,3,34,17,0,317,318,5,2,0,0,318,320,1,0,0,0,319,315,1,0,0,0,320,
-  	323,1,0,0,0,321,319,1,0,0,0,321,322,1,0,0,0,322,59,1,0,0,0,323,321,1,
-  	0,0,0,35,62,64,73,85,92,97,102,109,113,121,134,139,143,158,169,173,177,
-  	187,190,194,204,213,218,225,234,242,251,262,271,290,293,302,304,311,321
+  	7,1,8,3,8,117,8,8,1,8,1,8,1,8,1,8,5,8,123,8,8,10,8,12,8,126,9,8,1,8,1,
+  	8,1,9,1,9,1,10,1,10,1,10,1,10,5,10,136,8,10,10,10,12,10,139,9,10,1,10,
+  	1,10,3,10,143,8,10,1,11,1,11,3,11,147,8,11,1,11,1,11,1,11,1,11,1,11,1,
+  	11,1,11,1,11,1,11,1,11,1,11,1,11,1,11,3,11,162,8,11,1,11,1,11,1,11,1,
+  	11,1,11,1,11,1,11,1,11,1,11,3,11,173,8,11,1,11,1,11,3,11,177,8,11,1,11,
+  	1,11,3,11,181,8,11,1,11,1,11,1,11,1,11,1,11,1,11,1,11,1,11,3,11,191,8,
+  	11,1,11,3,11,194,8,11,1,12,1,12,3,12,198,8,12,1,13,1,13,1,14,1,14,1,14,
+  	1,14,5,14,206,8,14,10,14,12,14,209,9,14,1,15,1,15,1,15,1,15,5,15,215,
+  	8,15,10,15,12,15,218,9,15,1,15,1,15,3,15,222,8,15,1,16,1,16,1,16,1,16,
+  	1,16,3,16,229,8,16,1,17,1,17,1,18,1,18,1,18,5,18,236,8,18,10,18,12,18,
+  	239,9,18,1,19,1,19,1,19,5,19,244,8,19,10,19,12,19,247,9,19,1,20,1,20,
+  	1,20,1,20,5,20,253,8,20,10,20,12,20,256,9,20,1,21,1,21,1,22,1,22,1,22,
+  	1,22,5,22,264,8,22,10,22,12,22,267,9,22,1,23,1,23,1,23,1,23,5,23,273,
+  	8,23,10,23,12,23,276,9,23,1,24,1,24,1,25,1,25,1,26,1,26,1,26,1,26,1,26,
+  	1,26,1,26,1,26,1,26,1,26,1,26,1,26,3,26,294,8,26,1,26,3,26,297,8,26,1,
+  	27,1,27,1,27,1,27,1,27,1,27,1,27,3,27,306,8,27,3,27,308,8,27,1,28,1,28,
+  	1,28,5,28,313,8,28,10,28,12,28,316,9,28,1,29,1,29,1,29,1,29,1,29,5,29,
+  	323,8,29,10,29,12,29,326,9,29,1,29,0,0,30,0,2,4,6,8,10,12,14,16,18,20,
+  	22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,0,5,1,0,34,35,
+  	1,0,17,22,1,0,14,16,1,0,12,13,1,0,10,11,345,0,64,1,0,0,0,2,69,1,0,0,0,
+  	4,78,1,0,0,0,6,80,1,0,0,0,8,88,1,0,0,0,10,100,1,0,0,0,12,107,1,0,0,0,
+  	14,113,1,0,0,0,16,116,1,0,0,0,18,129,1,0,0,0,20,131,1,0,0,0,22,193,1,
+  	0,0,0,24,197,1,0,0,0,26,199,1,0,0,0,28,201,1,0,0,0,30,210,1,0,0,0,32,
+  	228,1,0,0,0,34,230,1,0,0,0,36,232,1,0,0,0,38,240,1,0,0,0,40,248,1,0,0,
+  	0,42,257,1,0,0,0,44,259,1,0,0,0,46,268,1,0,0,0,48,277,1,0,0,0,50,279,
+  	1,0,0,0,52,296,1,0,0,0,54,307,1,0,0,0,56,309,1,0,0,0,58,317,1,0,0,0,60,
+  	63,3,2,1,0,61,63,3,16,8,0,62,60,1,0,0,0,62,61,1,0,0,0,63,66,1,0,0,0,64,
+  	62,1,0,0,0,64,65,1,0,0,0,65,67,1,0,0,0,66,64,1,0,0,0,67,68,5,0,0,1,68,
+  	1,1,0,0,0,69,70,3,4,2,0,70,71,5,36,0,0,71,73,5,3,0,0,72,74,3,6,3,0,73,
+  	72,1,0,0,0,73,74,1,0,0,0,74,75,1,0,0,0,75,76,5,4,0,0,76,77,3,10,5,0,77,
+  	3,1,0,0,0,78,79,7,0,0,0,79,5,1,0,0,0,80,85,3,8,4,0,81,82,5,9,0,0,82,84,
+  	3,8,4,0,83,81,1,0,0,0,84,87,1,0,0,0,85,83,1,0,0,0,85,86,1,0,0,0,86,7,
+  	1,0,0,0,87,85,1,0,0,0,88,89,3,18,9,0,89,97,5,36,0,0,90,92,5,1,0,0,91,
+  	93,5,37,0,0,92,91,1,0,0,0,92,93,1,0,0,0,93,94,1,0,0,0,94,96,5,2,0,0,95,
+  	90,1,0,0,0,96,99,1,0,0,0,97,95,1,0,0,0,97,98,1,0,0,0,98,9,1,0,0,0,99,
+  	97,1,0,0,0,100,102,5,6,0,0,101,103,3,12,6,0,102,101,1,0,0,0,102,103,1,
+  	0,0,0,103,104,1,0,0,0,104,105,5,7,0,0,105,11,1,0,0,0,106,108,3,14,7,0,
+  	107,106,1,0,0,0,108,109,1,0,0,0,109,107,1,0,0,0,109,110,1,0,0,0,110,13,
+  	1,0,0,0,111,114,3,22,11,0,112,114,3,16,8,0,113,111,1,0,0,0,113,112,1,
+  	0,0,0,114,15,1,0,0,0,115,117,5,30,0,0,116,115,1,0,0,0,116,117,1,0,0,0,
+  	117,118,1,0,0,0,118,119,3,18,9,0,119,124,3,20,10,0,120,121,5,9,0,0,121,
+  	123,3,20,10,0,122,120,1,0,0,0,123,126,1,0,0,0,124,122,1,0,0,0,124,125,
+  	1,0,0,0,125,127,1,0,0,0,126,124,1,0,0,0,127,128,5,5,0,0,128,17,1,0,0,
+  	0,129,130,5,34,0,0,130,19,1,0,0,0,131,137,5,36,0,0,132,133,5,1,0,0,133,
+  	134,5,37,0,0,134,136,5,2,0,0,135,132,1,0,0,0,136,139,1,0,0,0,137,135,
+  	1,0,0,0,137,138,1,0,0,0,138,142,1,0,0,0,139,137,1,0,0,0,140,141,5,8,0,
+  	0,141,143,3,34,17,0,142,140,1,0,0,0,142,143,1,0,0,0,143,21,1,0,0,0,144,
+  	146,5,26,0,0,145,147,3,34,17,0,146,145,1,0,0,0,146,147,1,0,0,0,147,148,
+  	1,0,0,0,148,194,5,5,0,0,149,150,3,58,29,0,150,151,5,8,0,0,151,152,3,34,
+  	17,0,152,153,5,5,0,0,153,194,1,0,0,0,154,155,5,27,0,0,155,156,5,3,0,0,
+  	156,157,3,34,17,0,157,158,5,4,0,0,158,161,3,22,11,0,159,160,5,28,0,0,
+  	160,162,3,22,11,0,161,159,1,0,0,0,161,162,1,0,0,0,162,194,1,0,0,0,163,
+  	164,5,29,0,0,164,165,5,3,0,0,165,166,3,34,17,0,166,167,5,4,0,0,167,168,
+  	3,22,11,0,168,194,1,0,0,0,169,170,5,31,0,0,170,172,5,3,0,0,171,173,3,
+  	24,12,0,172,171,1,0,0,0,172,173,1,0,0,0,173,174,1,0,0,0,174,176,5,5,0,
+  	0,175,177,3,34,17,0,176,175,1,0,0,0,176,177,1,0,0,0,177,178,1,0,0,0,178,
+  	180,5,5,0,0,179,181,3,26,13,0,180,179,1,0,0,0,180,181,1,0,0,0,181,182,
+  	1,0,0,0,182,183,5,4,0,0,183,194,3,22,11,0,184,185,5,32,0,0,185,194,5,
+  	5,0,0,186,187,5,33,0,0,187,194,5,5,0,0,188,194,3,10,5,0,189,191,3,34,
+  	17,0,190,189,1,0,0,0,190,191,1,0,0,0,191,192,1,0,0,0,192,194,5,5,0,0,
+  	193,144,1,0,0,0,193,149,1,0,0,0,193,154,1,0,0,0,193,163,1,0,0,0,193,169,
+  	1,0,0,0,193,184,1,0,0,0,193,186,1,0,0,0,193,188,1,0,0,0,193,190,1,0,0,
+  	0,194,23,1,0,0,0,195,198,3,28,14,0,196,198,3,32,16,0,197,195,1,0,0,0,
+  	197,196,1,0,0,0,198,25,1,0,0,0,199,200,3,32,16,0,200,27,1,0,0,0,201,202,
+  	3,18,9,0,202,207,3,30,15,0,203,204,5,9,0,0,204,206,3,30,15,0,205,203,
+  	1,0,0,0,206,209,1,0,0,0,207,205,1,0,0,0,207,208,1,0,0,0,208,29,1,0,0,
+  	0,209,207,1,0,0,0,210,216,5,36,0,0,211,212,5,1,0,0,212,213,5,37,0,0,213,
+  	215,5,2,0,0,214,211,1,0,0,0,215,218,1,0,0,0,216,214,1,0,0,0,216,217,1,
+  	0,0,0,217,221,1,0,0,0,218,216,1,0,0,0,219,220,5,8,0,0,220,222,3,34,17,
+  	0,221,219,1,0,0,0,221,222,1,0,0,0,222,31,1,0,0,0,223,224,3,58,29,0,224,
+  	225,5,8,0,0,225,226,3,34,17,0,226,229,1,0,0,0,227,229,3,34,17,0,228,223,
+  	1,0,0,0,228,227,1,0,0,0,229,33,1,0,0,0,230,231,3,36,18,0,231,35,1,0,0,
+  	0,232,237,3,38,19,0,233,234,5,24,0,0,234,236,3,38,19,0,235,233,1,0,0,
+  	0,236,239,1,0,0,0,237,235,1,0,0,0,237,238,1,0,0,0,238,37,1,0,0,0,239,
+  	237,1,0,0,0,240,245,3,40,20,0,241,242,5,23,0,0,242,244,3,40,20,0,243,
+  	241,1,0,0,0,244,247,1,0,0,0,245,243,1,0,0,0,245,246,1,0,0,0,246,39,1,
+  	0,0,0,247,245,1,0,0,0,248,254,3,44,22,0,249,250,3,42,21,0,250,251,3,44,
+  	22,0,251,253,1,0,0,0,252,249,1,0,0,0,253,256,1,0,0,0,254,252,1,0,0,0,
+  	254,255,1,0,0,0,255,41,1,0,0,0,256,254,1,0,0,0,257,258,7,1,0,0,258,43,
+  	1,0,0,0,259,265,3,46,23,0,260,261,3,50,25,0,261,262,3,46,23,0,262,264,
+  	1,0,0,0,263,260,1,0,0,0,264,267,1,0,0,0,265,263,1,0,0,0,265,266,1,0,0,
+  	0,266,45,1,0,0,0,267,265,1,0,0,0,268,274,3,52,26,0,269,270,3,48,24,0,
+  	270,271,3,52,26,0,271,273,1,0,0,0,272,269,1,0,0,0,273,276,1,0,0,0,274,
+  	272,1,0,0,0,274,275,1,0,0,0,275,47,1,0,0,0,276,274,1,0,0,0,277,278,7,
+  	2,0,0,278,49,1,0,0,0,279,280,7,3,0,0,280,51,1,0,0,0,281,282,5,13,0,0,
+  	282,297,3,52,26,0,283,284,5,25,0,0,284,297,3,52,26,0,285,286,5,10,0,0,
+  	286,297,3,58,29,0,287,288,5,11,0,0,288,297,3,58,29,0,289,297,3,54,27,
+  	0,290,291,5,36,0,0,291,293,5,3,0,0,292,294,3,56,28,0,293,292,1,0,0,0,
+  	293,294,1,0,0,0,294,295,1,0,0,0,295,297,5,4,0,0,296,281,1,0,0,0,296,283,
+  	1,0,0,0,296,285,1,0,0,0,296,287,1,0,0,0,296,289,1,0,0,0,296,290,1,0,0,
+  	0,297,53,1,0,0,0,298,299,5,3,0,0,299,300,3,34,17,0,300,301,5,4,0,0,301,
+  	308,1,0,0,0,302,308,5,37,0,0,303,305,3,58,29,0,304,306,7,4,0,0,305,304,
+  	1,0,0,0,305,306,1,0,0,0,306,308,1,0,0,0,307,298,1,0,0,0,307,302,1,0,0,
+  	0,307,303,1,0,0,0,308,55,1,0,0,0,309,314,3,34,17,0,310,311,5,9,0,0,311,
+  	313,3,34,17,0,312,310,1,0,0,0,313,316,1,0,0,0,314,312,1,0,0,0,314,315,
+  	1,0,0,0,315,57,1,0,0,0,316,314,1,0,0,0,317,324,5,36,0,0,318,319,5,1,0,
+  	0,319,320,3,34,17,0,320,321,5,2,0,0,321,323,1,0,0,0,322,318,1,0,0,0,323,
+  	326,1,0,0,0,324,322,1,0,0,0,324,325,1,0,0,0,325,59,1,0,0,0,326,324,1,
+  	0,0,0,36,62,64,73,85,92,97,102,109,113,116,124,137,142,146,161,172,176,
+  	180,190,193,197,207,216,221,228,237,245,254,265,274,293,296,305,307,314,
+  	324
   };
   staticData->serializedATN = antlr4::atn::SerializedATNView(serializedATNSegment, sizeof(serializedATNSegment) / sizeof(serializedATNSegment[0]));
 
@@ -277,9 +280,8 @@ MiniCParser::CompileUnitContext* MiniCParser::compileUnit() {
     setState(64);
     _errHandler->sync(this);
     _la = _input->LA(1);
-    while (_la == MiniCParser::T_INT
-
-    || _la == MiniCParser::T_VOID) {
+    while ((((_la & ~ 0x3fULL) == 0) &&
+      ((1ULL << _la) & 52613349376) != 0)) {
       setState(62);
       _errHandler->sync(this);
       switch (getInterpreter<atn::ParserATNSimulator>()->adaptivePredict(_input, 0, _ctx)) {
@@ -674,7 +676,7 @@ MiniCParser::BlockContext* MiniCParser::block() {
 
     _la = _input->LA(1);
     if ((((_la & ~ 0x3fULL) == 0) &&
-      ((1ULL << _la) & 119957105768) != 0)) {
+      ((1ULL << _la) & 240216190056) != 0)) {
       setState(101);
       blockItemList();
     }
@@ -742,7 +744,7 @@ MiniCParser::BlockItemListContext* MiniCParser::blockItemList() {
       _errHandler->sync(this);
       _la = _input->LA(1);
     } while ((((_la & ~ 0x3fULL) == 0) &&
-      ((1ULL << _la) & 119957105768) != 0));
+      ((1ULL << _la) & 240216190056) != 0));
    
   }
   catch (RecognitionException &e) {
@@ -817,6 +819,7 @@ MiniCParser::BlockItemContext* MiniCParser::blockItem() {
         break;
       }
 
+      case MiniCParser::T_STATIC:
       case MiniCParser::T_INT: {
         enterOuterAlt(_localctx, 2);
         setState(112);
@@ -860,6 +863,10 @@ tree::TerminalNode* MiniCParser::VarDeclContext::T_SEMICOLON() {
   return getToken(MiniCParser::T_SEMICOLON, 0);
 }
 
+tree::TerminalNode* MiniCParser::VarDeclContext::T_STATIC() {
+  return getToken(MiniCParser::T_STATIC, 0);
+}
+
 std::vector<tree::TerminalNode *> MiniCParser::VarDeclContext::T_COMMA() {
   return getTokens(MiniCParser::T_COMMA);
 }
@@ -895,23 +902,31 @@ MiniCParser::VarDeclContext* MiniCParser::varDecl() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(115);
-    basicType();
     setState(116);
+    _errHandler->sync(this);
+
+    _la = _input->LA(1);
+    if (_la == MiniCParser::T_STATIC) {
+      setState(115);
+      match(MiniCParser::T_STATIC);
+    }
+    setState(118);
+    basicType();
+    setState(119);
     varDef();
-    setState(121);
+    setState(124);
     _errHandler->sync(this);
     _la = _input->LA(1);
     while (_la == MiniCParser::T_COMMA) {
-      setState(117);
+      setState(120);
       match(MiniCParser::T_COMMA);
-      setState(118);
+      setState(121);
       varDef();
-      setState(123);
+      setState(126);
       _errHandler->sync(this);
       _la = _input->LA(1);
     }
-    setState(124);
+    setState(127);
     match(MiniCParser::T_SEMICOLON);
    
   }
@@ -960,7 +975,7 @@ MiniCParser::BasicTypeContext* MiniCParser::basicType() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(126);
+    setState(129);
     match(MiniCParser::T_INT);
    
   }
@@ -1026,30 +1041,30 @@ MiniCParser::VarDefContext* MiniCParser::varDef() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(128);
+    setState(131);
     match(MiniCParser::T_ID);
-    setState(134);
+    setState(137);
     _errHandler->sync(this);
     _la = _input->LA(1);
     while (_la == MiniCParser::T__0) {
-      setState(129);
+      setState(132);
       match(MiniCParser::T__0);
-      setState(130);
+      setState(133);
       match(MiniCParser::T_DIGIT);
-      setState(131);
+      setState(134);
       match(MiniCParser::T__1);
-      setState(136);
+      setState(139);
       _errHandler->sync(this);
       _la = _input->LA(1);
     }
-    setState(139);
+    setState(142);
     _errHandler->sync(this);
 
     _la = _input->LA(1);
     if (_la == MiniCParser::T_ASSIGN) {
-      setState(137);
+      setState(140);
       match(MiniCParser::T_ASSIGN);
-      setState(138);
+      setState(141);
       expr();
     }
    
@@ -1330,24 +1345,24 @@ MiniCParser::StatementContext* MiniCParser::statement() {
     exitRule();
   });
   try {
-    setState(190);
+    setState(193);
     _errHandler->sync(this);
-    switch (getInterpreter<atn::ParserATNSimulator>()->adaptivePredict(_input, 18, _ctx)) {
+    switch (getInterpreter<atn::ParserATNSimulator>()->adaptivePredict(_input, 19, _ctx)) {
     case 1: {
       _localctx = _tracker.createInstance<MiniCParser::ReturnStatementContext>(_localctx);
       enterOuterAlt(_localctx, 1);
-      setState(141);
+      setState(144);
       match(MiniCParser::T_RETURN);
-      setState(143);
+      setState(146);
       _errHandler->sync(this);
 
       _la = _input->LA(1);
       if ((((_la & ~ 0x3fULL) == 0) &&
-        ((1ULL << _la) & 103112780808) != 0)) {
-        setState(142);
+        ((1ULL << _la) & 206191995912) != 0)) {
+        setState(145);
         expr();
       }
-      setState(145);
+      setState(148);
       match(MiniCParser::T_SEMICOLON);
       break;
     }
@@ -1355,13 +1370,13 @@ MiniCParser::StatementContext* MiniCParser::statement() {
     case 2: {
       _localctx = _tracker.createInstance<MiniCParser::AssignStatementContext>(_localctx);
       enterOuterAlt(_localctx, 2);
-      setState(146);
-      lVal();
-      setState(147);
-      match(MiniCParser::T_ASSIGN);
-      setState(148);
-      expr();
       setState(149);
+      lVal();
+      setState(150);
+      match(MiniCParser::T_ASSIGN);
+      setState(151);
+      expr();
+      setState(152);
       match(MiniCParser::T_SEMICOLON);
       break;
     }
@@ -1369,24 +1384,24 @@ MiniCParser::StatementContext* MiniCParser::statement() {
     case 3: {
       _localctx = _tracker.createInstance<MiniCParser::IfStatementContext>(_localctx);
       enterOuterAlt(_localctx, 3);
-      setState(151);
-      match(MiniCParser::T_IF);
-      setState(152);
-      match(MiniCParser::T_L_PAREN);
-      setState(153);
-      expr();
       setState(154);
-      match(MiniCParser::T_R_PAREN);
+      match(MiniCParser::T_IF);
       setState(155);
-      statement();
+      match(MiniCParser::T_L_PAREN);
+      setState(156);
+      expr();
+      setState(157);
+      match(MiniCParser::T_R_PAREN);
       setState(158);
+      statement();
+      setState(161);
       _errHandler->sync(this);
 
-      switch (getInterpreter<atn::ParserATNSimulator>()->adaptivePredict(_input, 13, _ctx)) {
+      switch (getInterpreter<atn::ParserATNSimulator>()->adaptivePredict(_input, 14, _ctx)) {
       case 1: {
-        setState(156);
+        setState(159);
         match(MiniCParser::T_ELSE);
-        setState(157);
+        setState(160);
         statement();
         break;
       }
@@ -1400,15 +1415,15 @@ MiniCParser::StatementContext* MiniCParser::statement() {
     case 4: {
       _localctx = _tracker.createInstance<MiniCParser::WhileStatementContext>(_localctx);
       enterOuterAlt(_localctx, 4);
-      setState(160);
-      match(MiniCParser::T_WHILE);
-      setState(161);
-      match(MiniCParser::T_L_PAREN);
-      setState(162);
-      expr();
       setState(163);
-      match(MiniCParser::T_R_PAREN);
+      match(MiniCParser::T_WHILE);
       setState(164);
+      match(MiniCParser::T_L_PAREN);
+      setState(165);
+      expr();
+      setState(166);
+      match(MiniCParser::T_R_PAREN);
+      setState(167);
       statement();
       break;
     }
@@ -1416,44 +1431,44 @@ MiniCParser::StatementContext* MiniCParser::statement() {
     case 5: {
       _localctx = _tracker.createInstance<MiniCParser::ForStatementContext>(_localctx);
       enterOuterAlt(_localctx, 5);
-      setState(166);
-      match(MiniCParser::T_FOR);
-      setState(167);
-      match(MiniCParser::T_L_PAREN);
       setState(169);
+      match(MiniCParser::T_FOR);
+      setState(170);
+      match(MiniCParser::T_L_PAREN);
+      setState(172);
       _errHandler->sync(this);
 
       _la = _input->LA(1);
       if ((((_la & ~ 0x3fULL) == 0) &&
-        ((1ULL << _la) & 111702715400) != 0)) {
-        setState(168);
+        ((1ULL << _la) & 223371865096) != 0)) {
+        setState(171);
         forInit();
       }
-      setState(171);
+      setState(174);
       match(MiniCParser::T_SEMICOLON);
-      setState(173);
+      setState(176);
       _errHandler->sync(this);
 
       _la = _input->LA(1);
       if ((((_la & ~ 0x3fULL) == 0) &&
-        ((1ULL << _la) & 103112780808) != 0)) {
-        setState(172);
+        ((1ULL << _la) & 206191995912) != 0)) {
+        setState(175);
         expr();
       }
-      setState(175);
+      setState(178);
       match(MiniCParser::T_SEMICOLON);
-      setState(177);
+      setState(180);
       _errHandler->sync(this);
 
       _la = _input->LA(1);
       if ((((_la & ~ 0x3fULL) == 0) &&
-        ((1ULL << _la) & 103112780808) != 0)) {
-        setState(176);
+        ((1ULL << _la) & 206191995912) != 0)) {
+        setState(179);
         forStep();
       }
-      setState(179);
+      setState(182);
       match(MiniCParser::T_R_PAREN);
-      setState(180);
+      setState(183);
       statement();
       break;
     }
@@ -1461,9 +1476,9 @@ MiniCParser::StatementContext* MiniCParser::statement() {
     case 6: {
       _localctx = _tracker.createInstance<MiniCParser::BreakStatementContext>(_localctx);
       enterOuterAlt(_localctx, 6);
-      setState(181);
+      setState(184);
       match(MiniCParser::T_BREAK);
-      setState(182);
+      setState(185);
       match(MiniCParser::T_SEMICOLON);
       break;
     }
@@ -1471,9 +1486,9 @@ MiniCParser::StatementContext* MiniCParser::statement() {
     case 7: {
       _localctx = _tracker.createInstance<MiniCParser::ContinueStatementContext>(_localctx);
       enterOuterAlt(_localctx, 7);
-      setState(183);
+      setState(186);
       match(MiniCParser::T_CONTINUE);
-      setState(184);
+      setState(187);
       match(MiniCParser::T_SEMICOLON);
       break;
     }
@@ -1481,7 +1496,7 @@ MiniCParser::StatementContext* MiniCParser::statement() {
     case 8: {
       _localctx = _tracker.createInstance<MiniCParser::BlockStatementContext>(_localctx);
       enterOuterAlt(_localctx, 8);
-      setState(185);
+      setState(188);
       block();
       break;
     }
@@ -1489,16 +1504,16 @@ MiniCParser::StatementContext* MiniCParser::statement() {
     case 9: {
       _localctx = _tracker.createInstance<MiniCParser::ExpressionStatementContext>(_localctx);
       enterOuterAlt(_localctx, 9);
-      setState(187);
+      setState(190);
       _errHandler->sync(this);
 
       _la = _input->LA(1);
       if ((((_la & ~ 0x3fULL) == 0) &&
-        ((1ULL << _la) & 103112780808) != 0)) {
-        setState(186);
+        ((1ULL << _la) & 206191995912) != 0)) {
+        setState(189);
         expr();
       }
-      setState(189);
+      setState(192);
       match(MiniCParser::T_SEMICOLON);
       break;
     }
@@ -1556,12 +1571,12 @@ MiniCParser::ForInitContext* MiniCParser::forInit() {
     exitRule();
   });
   try {
-    setState(194);
+    setState(197);
     _errHandler->sync(this);
     switch (_input->LA(1)) {
       case MiniCParser::T_INT: {
         enterOuterAlt(_localctx, 1);
-        setState(192);
+        setState(195);
         forInitDecl();
         break;
       }
@@ -1574,7 +1589,7 @@ MiniCParser::ForInitContext* MiniCParser::forInit() {
       case MiniCParser::T_ID:
       case MiniCParser::T_DIGIT: {
         enterOuterAlt(_localctx, 2);
-        setState(193);
+        setState(196);
         forAssignOrExpr();
         break;
       }
@@ -1629,7 +1644,7 @@ MiniCParser::ForStepContext* MiniCParser::forStep() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(196);
+    setState(199);
     forAssignOrExpr();
    
   }
@@ -1695,19 +1710,19 @@ MiniCParser::ForInitDeclContext* MiniCParser::forInitDecl() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(198);
+    setState(201);
     basicType();
-    setState(199);
+    setState(202);
     forVarDef();
-    setState(204);
+    setState(207);
     _errHandler->sync(this);
     _la = _input->LA(1);
     while (_la == MiniCParser::T_COMMA) {
-      setState(200);
+      setState(203);
       match(MiniCParser::T_COMMA);
-      setState(201);
+      setState(204);
       forVarDef();
-      setState(206);
+      setState(209);
       _errHandler->sync(this);
       _la = _input->LA(1);
     }
@@ -1775,30 +1790,30 @@ MiniCParser::ForVarDefContext* MiniCParser::forVarDef() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(207);
+    setState(210);
     match(MiniCParser::T_ID);
-    setState(213);
+    setState(216);
     _errHandler->sync(this);
     _la = _input->LA(1);
     while (_la == MiniCParser::T__0) {
-      setState(208);
+      setState(211);
       match(MiniCParser::T__0);
-      setState(209);
+      setState(212);
       match(MiniCParser::T_DIGIT);
-      setState(210);
+      setState(213);
       match(MiniCParser::T__1);
-      setState(215);
+      setState(218);
       _errHandler->sync(this);
       _la = _input->LA(1);
     }
-    setState(218);
+    setState(221);
     _errHandler->sync(this);
 
     _la = _input->LA(1);
     if (_la == MiniCParser::T_ASSIGN) {
-      setState(216);
+      setState(219);
       match(MiniCParser::T_ASSIGN);
-      setState(217);
+      setState(220);
       expr();
     }
    
@@ -1855,23 +1870,23 @@ MiniCParser::ForAssignOrExprContext* MiniCParser::forAssignOrExpr() {
     exitRule();
   });
   try {
-    setState(225);
+    setState(228);
     _errHandler->sync(this);
-    switch (getInterpreter<atn::ParserATNSimulator>()->adaptivePredict(_input, 23, _ctx)) {
+    switch (getInterpreter<atn::ParserATNSimulator>()->adaptivePredict(_input, 24, _ctx)) {
     case 1: {
       enterOuterAlt(_localctx, 1);
-      setState(220);
+      setState(223);
       lVal();
-      setState(221);
+      setState(224);
       match(MiniCParser::T_ASSIGN);
-      setState(222);
+      setState(225);
       expr();
       break;
     }
 
     case 2: {
       enterOuterAlt(_localctx, 2);
-      setState(224);
+      setState(227);
       expr();
       break;
     }
@@ -1926,7 +1941,7 @@ MiniCParser::ExprContext* MiniCParser::expr() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(227);
+    setState(230);
     logicalOrExp();
    
   }
@@ -1988,17 +2003,17 @@ MiniCParser::LogicalOrExpContext* MiniCParser::logicalOrExp() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(229);
+    setState(232);
     logicalAndExp();
-    setState(234);
+    setState(237);
     _errHandler->sync(this);
     _la = _input->LA(1);
     while (_la == MiniCParser::T_OR) {
-      setState(230);
+      setState(233);
       match(MiniCParser::T_OR);
-      setState(231);
+      setState(234);
       logicalAndExp();
-      setState(236);
+      setState(239);
       _errHandler->sync(this);
       _la = _input->LA(1);
     }
@@ -2062,17 +2077,17 @@ MiniCParser::LogicalAndExpContext* MiniCParser::logicalAndExp() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(237);
+    setState(240);
     relationalExp();
-    setState(242);
+    setState(245);
     _errHandler->sync(this);
     _la = _input->LA(1);
     while (_la == MiniCParser::T_AND) {
-      setState(238);
+      setState(241);
       match(MiniCParser::T_AND);
-      setState(239);
+      setState(242);
       relationalExp();
-      setState(244);
+      setState(247);
       _errHandler->sync(this);
       _la = _input->LA(1);
     }
@@ -2136,18 +2151,18 @@ MiniCParser::RelationalExpContext* MiniCParser::relationalExp() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(245);
+    setState(248);
     addExp();
-    setState(251);
+    setState(254);
     _errHandler->sync(this);
     _la = _input->LA(1);
     while ((((_la & ~ 0x3fULL) == 0) &&
       ((1ULL << _la) & 8257536) != 0)) {
-      setState(246);
+      setState(249);
       relOp();
-      setState(247);
+      setState(250);
       addExp();
-      setState(253);
+      setState(256);
       _errHandler->sync(this);
       _la = _input->LA(1);
     }
@@ -2219,7 +2234,7 @@ MiniCParser::RelOpContext* MiniCParser::relOp() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(254);
+    setState(257);
     _la = _input->LA(1);
     if (!((((_la & ~ 0x3fULL) == 0) &&
       ((1ULL << _la) & 8257536) != 0))) {
@@ -2289,19 +2304,19 @@ MiniCParser::AddExpContext* MiniCParser::addExp() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(256);
+    setState(259);
     mulExp();
-    setState(262);
+    setState(265);
     _errHandler->sync(this);
     _la = _input->LA(1);
     while (_la == MiniCParser::T_ADD
 
     || _la == MiniCParser::T_SUB) {
-      setState(257);
+      setState(260);
       addOp();
-      setState(258);
+      setState(261);
       mulExp();
-      setState(264);
+      setState(267);
       _errHandler->sync(this);
       _la = _input->LA(1);
     }
@@ -2365,18 +2380,18 @@ MiniCParser::MulExpContext* MiniCParser::mulExp() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(265);
+    setState(268);
     unaryExp();
-    setState(271);
+    setState(274);
     _errHandler->sync(this);
     _la = _input->LA(1);
     while ((((_la & ~ 0x3fULL) == 0) &&
       ((1ULL << _la) & 114688) != 0)) {
-      setState(266);
+      setState(269);
       mulOp();
-      setState(267);
+      setState(270);
       unaryExp();
-      setState(273);
+      setState(276);
       _errHandler->sync(this);
       _la = _input->LA(1);
     }
@@ -2436,7 +2451,7 @@ MiniCParser::MulOpContext* MiniCParser::mulOp() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(274);
+    setState(277);
     _la = _input->LA(1);
     if (!((((_la & ~ 0x3fULL) == 0) &&
       ((1ULL << _la) & 114688) != 0))) {
@@ -2498,7 +2513,7 @@ MiniCParser::AddOpContext* MiniCParser::addOp() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(276);
+    setState(279);
     _la = _input->LA(1);
     if (!(_la == MiniCParser::T_ADD
 
@@ -2666,15 +2681,15 @@ MiniCParser::UnaryExpContext* MiniCParser::unaryExp() {
     exitRule();
   });
   try {
-    setState(293);
+    setState(296);
     _errHandler->sync(this);
-    switch (getInterpreter<atn::ParserATNSimulator>()->adaptivePredict(_input, 30, _ctx)) {
+    switch (getInterpreter<atn::ParserATNSimulator>()->adaptivePredict(_input, 31, _ctx)) {
     case 1: {
       _localctx = _tracker.createInstance<MiniCParser::UnaryNegationContext>(_localctx);
       enterOuterAlt(_localctx, 1);
-      setState(278);
+      setState(281);
       match(MiniCParser::T_SUB);
-      setState(279);
+      setState(282);
       unaryExp();
       break;
     }
@@ -2682,9 +2697,9 @@ MiniCParser::UnaryExpContext* MiniCParser::unaryExp() {
     case 2: {
       _localctx = _tracker.createInstance<MiniCParser::UnaryNotContext>(_localctx);
       enterOuterAlt(_localctx, 2);
-      setState(280);
+      setState(283);
       match(MiniCParser::T_NOT);
-      setState(281);
+      setState(284);
       unaryExp();
       break;
     }
@@ -2692,9 +2707,9 @@ MiniCParser::UnaryExpContext* MiniCParser::unaryExp() {
     case 3: {
       _localctx = _tracker.createInstance<MiniCParser::UnaryPreIncContext>(_localctx);
       enterOuterAlt(_localctx, 3);
-      setState(282);
+      setState(285);
       match(MiniCParser::T_INC);
-      setState(283);
+      setState(286);
       lVal();
       break;
     }
@@ -2702,9 +2717,9 @@ MiniCParser::UnaryExpContext* MiniCParser::unaryExp() {
     case 4: {
       _localctx = _tracker.createInstance<MiniCParser::UnaryPreDecContext>(_localctx);
       enterOuterAlt(_localctx, 4);
-      setState(284);
+      setState(287);
       match(MiniCParser::T_DEC);
-      setState(285);
+      setState(288);
       lVal();
       break;
     }
@@ -2712,7 +2727,7 @@ MiniCParser::UnaryExpContext* MiniCParser::unaryExp() {
     case 5: {
       _localctx = _tracker.createInstance<MiniCParser::PrimaryExpressionContext>(_localctx);
       enterOuterAlt(_localctx, 5);
-      setState(286);
+      setState(289);
       primaryExp();
       break;
     }
@@ -2720,20 +2735,20 @@ MiniCParser::UnaryExpContext* MiniCParser::unaryExp() {
     case 6: {
       _localctx = _tracker.createInstance<MiniCParser::FunctionCallExpressionContext>(_localctx);
       enterOuterAlt(_localctx, 6);
-      setState(287);
-      match(MiniCParser::T_ID);
-      setState(288);
-      match(MiniCParser::T_L_PAREN);
       setState(290);
+      match(MiniCParser::T_ID);
+      setState(291);
+      match(MiniCParser::T_L_PAREN);
+      setState(293);
       _errHandler->sync(this);
 
       _la = _input->LA(1);
       if ((((_la & ~ 0x3fULL) == 0) &&
-        ((1ULL << _la) & 103112780808) != 0)) {
-        setState(289);
+        ((1ULL << _la) & 206191995912) != 0)) {
+        setState(292);
         realParamList();
       }
-      setState(292);
+      setState(295);
       match(MiniCParser::T_R_PAREN);
       break;
     }
@@ -2812,39 +2827,39 @@ MiniCParser::PrimaryExpContext* MiniCParser::primaryExp() {
     exitRule();
   });
   try {
-    setState(304);
+    setState(307);
     _errHandler->sync(this);
     switch (_input->LA(1)) {
       case MiniCParser::T_L_PAREN: {
         enterOuterAlt(_localctx, 1);
-        setState(295);
+        setState(298);
         match(MiniCParser::T_L_PAREN);
-        setState(296);
+        setState(299);
         expr();
-        setState(297);
+        setState(300);
         match(MiniCParser::T_R_PAREN);
         break;
       }
 
       case MiniCParser::T_DIGIT: {
         enterOuterAlt(_localctx, 2);
-        setState(299);
+        setState(302);
         match(MiniCParser::T_DIGIT);
         break;
       }
 
       case MiniCParser::T_ID: {
         enterOuterAlt(_localctx, 3);
-        setState(300);
+        setState(303);
         lVal();
-        setState(302);
+        setState(305);
         _errHandler->sync(this);
 
         _la = _input->LA(1);
         if (_la == MiniCParser::T_INC
 
         || _la == MiniCParser::T_DEC) {
-          setState(301);
+          setState(304);
           _la = _input->LA(1);
           if (!(_la == MiniCParser::T_INC
 
@@ -2922,17 +2937,17 @@ MiniCParser::RealParamListContext* MiniCParser::realParamList() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(306);
+    setState(309);
     expr();
-    setState(311);
+    setState(314);
     _errHandler->sync(this);
     _la = _input->LA(1);
     while (_la == MiniCParser::T_COMMA) {
-      setState(307);
+      setState(310);
       match(MiniCParser::T_COMMA);
-      setState(308);
+      setState(311);
       expr();
-      setState(313);
+      setState(316);
       _errHandler->sync(this);
       _la = _input->LA(1);
     }
@@ -2992,19 +3007,19 @@ MiniCParser::LValContext* MiniCParser::lVal() {
   });
   try {
     enterOuterAlt(_localctx, 1);
-    setState(314);
+    setState(317);
     match(MiniCParser::T_ID);
-    setState(321);
+    setState(324);
     _errHandler->sync(this);
     _la = _input->LA(1);
     while (_la == MiniCParser::T__0) {
-      setState(315);
+      setState(318);
       match(MiniCParser::T__0);
-      setState(316);
+      setState(319);
       expr();
-      setState(317);
+      setState(320);
       match(MiniCParser::T__1);
-      setState(323);
+      setState(326);
       _errHandler->sync(this);
       _la = _input->LA(1);
     }

@@ -38,6 +38,7 @@
 #include "LoadInstruction.h"
 #include "StoreInstruction.h"
 #include "ArrayType.h"
+#include "GlobalVariable.h"
 #include "PointerType.h"
 
 /// @brief 构造函数
@@ -161,6 +162,108 @@ bool IRGenerator::ir_default(ast_node * node)
 	// 未知的节点
 	printf("Unkown node(%d)\n", (int) node->node_type);
 	return true;
+}
+
+static bool evalConstInt32(ast_node * node, int32_t & out)
+{
+	if (!node) {
+		return false;
+	}
+
+	switch (node->node_type) {
+		case ast_operator_type::AST_OP_LEAF_LITERAL_UINT:
+			out = (int32_t) node->integer_val;
+			return true;
+		case ast_operator_type::AST_OP_NEG: {
+			int32_t v;
+			if (!evalConstInt32(node->sons[0], v)) {
+				return false;
+			}
+			out = -v;
+			return true;
+		}
+		case ast_operator_type::AST_OP_NOT: {
+			int32_t v;
+			if (!evalConstInt32(node->sons[0], v)) {
+				return false;
+			}
+			out = v ? 0 : 1;
+			return true;
+		}
+		case ast_operator_type::AST_OP_ADD:
+		case ast_operator_type::AST_OP_SUB:
+		case ast_operator_type::AST_OP_MUL:
+		case ast_operator_type::AST_OP_DIV:
+		case ast_operator_type::AST_OP_MOD:
+		case ast_operator_type::AST_OP_LT:
+		case ast_operator_type::AST_OP_GT:
+		case ast_operator_type::AST_OP_LE:
+		case ast_operator_type::AST_OP_GE:
+		case ast_operator_type::AST_OP_EQ:
+		case ast_operator_type::AST_OP_NE:
+		case ast_operator_type::AST_OP_AND:
+		case ast_operator_type::AST_OP_OR: {
+			if (node->sons.size() < 2) {
+				return false;
+			}
+			int32_t a;
+			int32_t b;
+			if (!evalConstInt32(node->sons[0], a) || !evalConstInt32(node->sons[1], b)) {
+				return false;
+			}
+			switch (node->node_type) {
+				case ast_operator_type::AST_OP_ADD:
+					out = a + b;
+					return true;
+				case ast_operator_type::AST_OP_SUB:
+					out = a - b;
+					return true;
+				case ast_operator_type::AST_OP_MUL:
+					out = a * b;
+					return true;
+				case ast_operator_type::AST_OP_DIV:
+					if (b == 0) {
+						return false;
+					}
+					out = a / b;
+					return true;
+				case ast_operator_type::AST_OP_MOD:
+					if (b == 0) {
+						return false;
+					}
+					out = a % b;
+					return true;
+				case ast_operator_type::AST_OP_LT:
+					out = a < b ? 1 : 0;
+					return true;
+				case ast_operator_type::AST_OP_GT:
+					out = a > b ? 1 : 0;
+					return true;
+				case ast_operator_type::AST_OP_LE:
+					out = a <= b ? 1 : 0;
+					return true;
+				case ast_operator_type::AST_OP_GE:
+					out = a >= b ? 1 : 0;
+					return true;
+				case ast_operator_type::AST_OP_EQ:
+					out = a == b ? 1 : 0;
+					return true;
+				case ast_operator_type::AST_OP_NE:
+					out = a != b ? 1 : 0;
+					return true;
+				case ast_operator_type::AST_OP_AND:
+					out = (a != 0 && b != 0) ? 1 : 0;
+					return true;
+				case ast_operator_type::AST_OP_OR:
+					out = (a != 0 || b != 0) ? 1 : 0;
+					return true;
+				default:
+					return false;
+			}
+		}
+		default:
+			return false;
+	}
 }
 
 /// @brief 编译单元AST节点翻译成线性中间IR
@@ -766,14 +869,61 @@ bool IRGenerator::ir_variable_declare(ast_node * node)
 
 	// TODO 这里可强化类型等检查
 
-	node->val = module->newVarValue(node->sons[0]->type, node->sons[1]->name);
+	Function * currentFunc = module->getCurrentFunction();
+	Type * varType = node->sons[0]->type;
+	std::string varName = node->sons[1]->name;
 
-	if (node->sons.size() >= 3) {
-		Function * currentFunc = module->getCurrentFunction();
-		if (!currentFunc) {
-			return true;
+	if (node->isStatic && currentFunc) {
+		if (module->findVarValueCurrentScope(varName)) {
+			minic_log(LOG_ERROR, "变量(%s)已经存在", varName.c_str());
+			return false;
 		}
 
+		std::string uniqueName =
+			"__static_" + currentFunc->getName() + "_" + varName + "_" + std::to_string(module->allocStaticUniqueId());
+
+		auto * gv = module->newGlobalVariableValue(varType, uniqueName);
+		if (!gv) {
+			minic_log(LOG_ERROR, "静态变量(%s)创建失败", varName.c_str());
+			return false;
+		}
+		gv->setStatic(true);
+		module->insertAliasValue(varName, gv);
+		node->val = gv;
+
+		if (node->sons.size() >= 3) {
+			int32_t initVal;
+			if (!evalConstInt32(node->sons[2], initVal)) {
+				minic_log(LOG_ERROR, "静态变量(%s)初始化必须是常量表达式", varName.c_str());
+				return false;
+			}
+			gv->setInitInt32(initVal);
+		}
+
+		return true;
+	}
+
+	node->val = module->newVarValue(varType, varName);
+	if (!node->val) {
+		return false;
+	}
+
+	if (!currentFunc) {
+		if (auto * gv = dynamic_cast<GlobalVariable *>(node->val)) {
+			gv->setStatic(node->isStatic);
+			if (node->sons.size() >= 3) {
+				int32_t initVal;
+				if (!evalConstInt32(node->sons[2], initVal)) {
+					minic_log(LOG_ERROR, "全局变量(%s)初始化必须是常量表达式", varName.c_str());
+					return false;
+				}
+				gv->setInitInt32(initVal);
+			}
+		}
+		return true;
+	}
+
+	if (node->sons.size() >= 3) {
 		auto initAst = ir_visit_ast_node(node->sons[2]);
 		if (!initAst) {
 			return false;

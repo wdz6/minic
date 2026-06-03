@@ -30,8 +30,8 @@ blockItemList: blockItem+;
 // 每个Item可以是一个语句，或者变量声明语句
 blockItem: statement | varDecl;
 
-// 变量声明，支持基本初始化（如 int x = 10;）
-varDecl: basicType varDef (T_COMMA varDef)* T_SEMICOLON;
+// 变量声明，支持static与基本初始化（如 static int x = 10;）
+varDecl: T_STATIC? basicType varDef (T_COMMA varDef)* T_SEMICOLON;
 
 // 基本类型
 basicType: T_INT;
@@ -139,6 +139,7 @@ T_RETURN: 'return';
 T_IF: 'if';
 T_ELSE: 'else';
 T_WHILE: 'while';
+T_STATIC: 'static';
 T_FOR: 'for';
 T_BREAK: 'break';
 T_CONTINUE: 'continue';

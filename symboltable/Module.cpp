@@ -246,6 +246,11 @@ Value * Module::findVarValue(std::string name)
 	return tempValue;
 }
 
+Value * Module::findVarValueCurrentScope(std::string name)
+{
+	return scopeStack->findCurrentScope(name);
+}
+
 ///
 /// @brief 新建全局变量，要求name必须有效，并且加入到全局符号表中。不检查是否现有的符号表中是否存在。
 /// @param type 类型
@@ -348,6 +353,24 @@ void Module::outputCFG(const std::string & filePath)
 
 		func->outputCFG(outPath);
 	}
+}
+
+GlobalVariable * Module::newGlobalVariableValue(Type * type, std::string name)
+{
+	if (findGlobalVariable(name)) {
+		return nullptr;
+	}
+	return newGlobalVariable(type, name);
+}
+
+void Module::insertAliasValue(std::string name, Value * value)
+{
+	scopeStack->insertValue(name, value);
+}
+
+int32_t Module::allocStaticUniqueId()
+{
+	return staticUniqueIndex++;
 }
 
 /// @brief 文本输出线性IR指令

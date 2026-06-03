@@ -415,4 +415,6 @@ public:
 	/// @brief 继承属性：条件为假时的出口标签，用于短路求值
 	///
 	class LabelInstruction * falseLabel = nullptr;
+
+	bool isStatic = false;
 };

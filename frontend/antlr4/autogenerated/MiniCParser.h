@@ -16,9 +16,9 @@ public:
     T_R_BRACE = 7, T_ASSIGN = 8, T_COMMA = 9, T_INC = 10, T_DEC = 11, T_ADD = 12, 
     T_SUB = 13, T_MUL = 14, T_DIV = 15, T_MOD = 16, T_LE = 17, T_GE = 18, 
     T_EQ = 19, T_NE = 20, T_LT = 21, T_GT = 22, T_AND = 23, T_OR = 24, T_NOT = 25, 
-    T_RETURN = 26, T_IF = 27, T_ELSE = 28, T_WHILE = 29, T_FOR = 30, T_BREAK = 31, 
-    T_CONTINUE = 32, T_INT = 33, T_VOID = 34, T_ID = 35, T_DIGIT = 36, WS = 37, 
-    LINE_COMMENT = 38, BLOCK_COMMENT = 39
+    T_RETURN = 26, T_IF = 27, T_ELSE = 28, T_WHILE = 29, T_STATIC = 30, 
+    T_FOR = 31, T_BREAK = 32, T_CONTINUE = 33, T_INT = 34, T_VOID = 35, 
+    T_ID = 36, T_DIGIT = 37, WS = 38, LINE_COMMENT = 39, BLOCK_COMMENT = 40
   };
 
   enum {
@@ -212,6 +212,7 @@ public:
     std::vector<VarDefContext *> varDef();
     VarDefContext* varDef(size_t i);
     antlr4::tree::TerminalNode *T_SEMICOLON();
+    antlr4::tree::TerminalNode *T_STATIC();
     std::vector<antlr4::tree::TerminalNode *> T_COMMA();
     antlr4::tree::TerminalNode* T_COMMA(size_t i);
 

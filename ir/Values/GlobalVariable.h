@@ -57,6 +57,35 @@ public:
 		return this->inBSSSection;
 	}
 
+	void setInitInt32(int32_t v)
+	{
+		hasInit = true;
+		initInt32 = v;
+		if (v != 0) {
+			inBSSSection = false;
+		}
+	}
+
+	[[nodiscard]] bool hasInitializer() const
+	{
+		return hasInit;
+	}
+
+	[[nodiscard]] int32_t getInitInt32() const
+	{
+		return initInt32;
+	}
+
+	void setStatic(bool v)
+	{
+		isStaticVar = v;
+	}
+
+	[[nodiscard]] bool isStatic() const
+	{
+		return isStaticVar;
+	}
+
 	///
 	/// @brief 取得变量所在的作用域层级
 	/// @return int32_t 层级
@@ -111,4 +140,8 @@ private:
 	/// @brief 默认全局变量在BSS段，没有初始化，或者即使初始化过，但都值都为0
 	///
 	bool inBSSSection = true;
+
+	bool isStaticVar = false;
+	bool hasInit = false;
+	int32_t initInt32 = 0;
 };

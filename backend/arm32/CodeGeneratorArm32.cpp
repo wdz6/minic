@@ -64,16 +64,29 @@ void CodeGeneratorArm32::genDataSection()
 		if (var->isInBSSSection()) {
 
 			// 在BSS段的全局变量，可以包含初值全是0的变量
-			fprintf(fp, ".comm %s, %d, %d\n", var->getName().c_str(), var->getType()->getSize(), var->getAlignment());
+			if (var->isStatic()) {
+				fprintf(fp, ".lcomm %s, %d, %d\n", var->getName().c_str(), var->getType()->getSize(), var->getAlignment());
+			} else {
+				fprintf(fp, ".comm %s, %d, %d\n", var->getName().c_str(), var->getType()->getSize(), var->getAlignment());
+			}
 		} else {
 
 			// 有初值的全局变量
-			fprintf(fp, ".global %s\n", var->getName().c_str());
 			fprintf(fp, ".data\n");
+			if (var->isStatic()) {
+				fprintf(fp, ".local %s\n", var->getName().c_str());
+			} else {
+				fprintf(fp, ".global %s\n", var->getName().c_str());
+			}
 			fprintf(fp, ".align %d\n", var->getAlignment());
 			fprintf(fp, ".type %s, %%object\n", var->getName().c_str());
-			fprintf(fp, "%s\n", var->getName().c_str());
-			// TODO 后面设置初始化的值，具体请参考ARM的汇编
+			fprintf(fp, "%s:\n", var->getName().c_str());
+
+			if (var->getType()->isIntegerType()) {
+				fprintf(fp, ".word %d\n", var->getInitInt32());
+			} else {
+				fprintf(fp, ".zero %d\n", var->getType()->getSize());
+			}
 		}
 	}
 }
