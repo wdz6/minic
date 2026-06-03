@@ -283,6 +283,34 @@ bool IRGenerator::ir_compile_unit(ast_node * node)
 		}
 	}
 
+	Function * mainFunc = module->findFunction("main");
+	if (mainFunc && !mainFunc->isBuiltin()) {
+		auto & insts = mainFunc->getInterCode().getInsts();
+
+		size_t insertPos = 0;
+		if (!insts.empty() && insts[0]->getOp() == IRInstOperator::IRINST_OP_ENTRY) {
+			insertPos = 1;
+		}
+
+		std::vector<Instruction *> initInsts;
+		for (auto * gvBase: module->getGlobalVariables()) {
+			auto * gv = dynamic_cast<GlobalVariable *>(gvBase);
+			if (!gv) {
+				continue;
+			}
+			if (!gv->getType()->isIntegerType()) {
+				continue;
+			}
+
+			int32_t initVal = gv->hasInitializer() ? gv->getInitInt32() : 0;
+			initInsts.push_back(new MoveInstruction(mainFunc, gv, module->newConstInt(initVal)));
+		}
+
+		if (!initInsts.empty()) {
+			insts.insert(insts.begin() + (int64_t) insertPos, initInsts.begin(), initInsts.end());
+		}
+	}
+
 	return true;
 }
 
