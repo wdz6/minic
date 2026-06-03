@@ -51,44 +51,57 @@ void CodeGeneratorArm32::genHeader()
 /// @brief 全局变量Section，主要包含初始化的和未初始化过的
 void CodeGeneratorArm32::genDataSection()
 {
-	// 生成代码段
-	fprintf(fp, ".text\n");
+	bool emittedBss = false;
+	bool emittedData = false;
 
-	// 可直接操作文件指针fp进行写操作
-
-	// 目前不支持全局变量和静态变量，以及字符串常量
-	// 全局变量分两种情况：初始化的全局变量和未初始化的全局变量
-	// TODO 这里先处理未初始化的全局变量
 	for (auto var: module->getGlobalVariables()) {
+		const std::string & name = var->getName();
+		const int32_t size = var->getType()->getSize();
+		const int32_t align = var->getAlignment();
 
 		if (var->isInBSSSection()) {
-
-			// 在BSS段的全局变量，可以包含初值全是0的变量
-			if (var->isStatic()) {
-				fprintf(fp, ".lcomm %s, %d, %d\n", var->getName().c_str(), var->getType()->getSize(), var->getAlignment());
-			} else {
-				fprintf(fp, ".comm %s, %d, %d\n", var->getName().c_str(), var->getType()->getSize(), var->getAlignment());
+			if (!emittedBss) {
+				fprintf(fp, ".bss\n");
+				emittedBss = true;
 			}
+
+			if (var->isStatic()) {
+				fprintf(fp, ".local %s\n", name.c_str());
+			} else {
+				fprintf(fp, ".global %s\n", name.c_str());
+			}
+
+			fprintf(fp, ".balign %d\n", align);
+			fprintf(fp, ".type %s, %%object\n", name.c_str());
+			fprintf(fp, "%s:\n", name.c_str());
+			fprintf(fp, ".zero %d\n", size);
 		} else {
-
-			// 有初值的全局变量
-			fprintf(fp, ".data\n");
-			if (var->isStatic()) {
-				fprintf(fp, ".local %s\n", var->getName().c_str());
+			if (!emittedData) {
+				fprintf(fp, ".data\n");
+				emittedData = true;
 			} else {
-				fprintf(fp, ".global %s\n", var->getName().c_str());
+				fprintf(fp, ".data\n");
 			}
-			fprintf(fp, ".align %d\n", var->getAlignment());
-			fprintf(fp, ".type %s, %%object\n", var->getName().c_str());
-			fprintf(fp, "%s:\n", var->getName().c_str());
+
+			if (var->isStatic()) {
+				fprintf(fp, ".local %s\n", name.c_str());
+			} else {
+				fprintf(fp, ".global %s\n", name.c_str());
+			}
+
+			fprintf(fp, ".balign %d\n", align);
+			fprintf(fp, ".type %s, %%object\n", name.c_str());
+			fprintf(fp, "%s:\n", name.c_str());
 
 			if (var->getType()->isIntegerType()) {
 				fprintf(fp, ".word %d\n", var->getInitInt32());
 			} else {
-				fprintf(fp, ".zero %d\n", var->getType()->getSize());
+				fprintf(fp, ".zero %d\n", size);
 			}
 		}
 	}
+
+	fprintf(fp, ".text\n");
 }
 
 ///

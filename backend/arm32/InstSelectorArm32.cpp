@@ -345,7 +345,7 @@ void InstSelectorArm32::translate_div_int32(Instruction * inst)
 	iloc.load_var(0, arg1);
 	iloc.load_var(1, arg2);
 
-	iloc.call_fun("__aeabi_idiv");
+	iloc.inst("sdiv", "r0", "r0", "r1");
 
 	iloc.store_var(0, result, ARM32_TMP_REG_NO);
 
@@ -367,16 +367,20 @@ void InstSelectorArm32::translate_mod_int32(Instruction * inst)
 
 	simpleRegisterAllocator.Allocate(0);
 	simpleRegisterAllocator.Allocate(1);
+	simpleRegisterAllocator.Allocate(2);
 
 	iloc.load_var(0, arg1);
 	iloc.load_var(1, arg2);
 
-	iloc.call_fun("__aeabi_idivmod");
+	iloc.inst("sdiv", "r2", "r0", "r1");
+	iloc.inst("mul", "r2", "r2", "r1");
+	iloc.inst("sub", "r0", "r0", "r2");
 
-	iloc.store_var(1, result, ARM32_TMP_REG_NO);
+	iloc.store_var(0, result, ARM32_TMP_REG_NO);
 
 	simpleRegisterAllocator.free(0);
 	simpleRegisterAllocator.free(1);
+	simpleRegisterAllocator.free(2);
 
 	simpleRegisterAllocator.free(arg1);
 	simpleRegisterAllocator.free(arg2);
