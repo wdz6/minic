@@ -997,7 +997,7 @@ bool IRGenerator::ir_array_addr(ast_node * node)
 		return false;
 	}
 
-	if (node->sons.size() != dims.size()) {
+	if (node->sons.size() > dims.size()) {
 		return false;
 	}
 
@@ -1059,10 +1059,25 @@ bool IRGenerator::ir_array_load(ast_node * node)
 		return false;
 	}
 
-	Function * currentFunc = module->getCurrentFunction();
-	auto loadInst = new LoadInstruction(currentFunc, node->val, IntegerType::getTypeInt());
-	node->blockInsts.addInst(loadInst);
-	node->val = loadInst;
+	Value * base = module->findVarValue(node->name);
+	if (!base || !base->getType()->isArrayType()) {
+		return false;
+	}
+	Instanceof(arrType, ArrayType *, base->getType());
+	if (!arrType) {
+		return false;
+	}
+	const std::vector<int32_t> & dims = arrType->getDims();
+	if (dims.empty()) {
+		return false;
+	}
+
+	if (node->sons.size() == dims.size()) {
+		Function * currentFunc = module->getCurrentFunction();
+		auto loadInst = new LoadInstruction(currentFunc, node->val, IntegerType::getTypeInt());
+		node->blockInsts.addInst(loadInst);
+		node->val = loadInst;
+	}
 	return true;
 }
 

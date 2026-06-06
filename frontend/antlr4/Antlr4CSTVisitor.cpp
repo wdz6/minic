@@ -778,9 +778,7 @@ std::any MiniCCSTVisitor::visitExpressionStatement(MiniCParser::ExpressionStatem
 		return visitExpr(ctx->expr());
 	} else {
 		// 空语句
-
-		// 直接返回空指针，需要再把语句加入到语句块时要注意判断，空语句不要加入
-		return nullptr;
+		return createEmptyStmtNode();
 	}
 }
 std::any MiniCCSTVisitor::visitIfStatement(MiniCParser::IfStatementContext * ctx)
